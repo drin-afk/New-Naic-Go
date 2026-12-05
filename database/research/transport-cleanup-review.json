@@ -1,0 +1,44 @@
+{
+  "reviewed_on": "2026-11-26",
+  "confirmed_invalid_operator_keys": [],
+  "verified_terminals": [
+    {
+      "name": "Saulog Transit — Naic Terminal",
+      "latitude": 14.32178,
+      "longitude": 120.77184,
+      "vehicle_type": "bus",
+      "source": "https://www.openstreetmap.org/node/2097822503",
+      "corroboration": "https://mapcarta.com/N2097822503",
+      "finding": "Named bus station on Antero Soriano Highway. Mapped facility and coordinate pair corroborated; no timetable or fare inferred. Genesis independently lists Saulog Naic–PITX service."
+    },
+    {
+      "name": "Naic Jeepney Terminal",
+      "latitude": 14.32186,
+      "longitude": 120.7706,
+      "vehicle_type": "jeepney",
+      "source": "https://www.openstreetmap.org/node/8528036518",
+      "corroboration": "https://mapcarta.com/N8528036518",
+      "finding": "Named mapped transport station near Naic Municipal Hall. Facility and coordinate pair corroborated; destination-specific services and operator assignments remain unconfirmed."
+    }
+  ],
+  "terminal_holds": [
+    { "name": "Naic Grand Central Terminal", "clear_coordinates": true, "clear_hours": true, "reason": "Real complex documented by PRA and OTC, but this row reused Demo Terminal A coordinates, barangay, description and hours. Preserve identity and legitimate complex address; require an actual boarding pin." },
+    { "name": "Naic Town Plaza", "clear_hours": true, "reason": "Map source establishes a square, not a designated loading area. Prior field-confirmed claim was inserted by the retired reconciliation script without field evidence. Preserve candidate for municipal boarding authorization and hours review." },
+    { "name": "Naic Baby Bus Terminal", "clear_coordinates": true, "reason": "Existing source bundle explicitly records no independently established boarding coordinate. Pin is near another station; distinct facility identity and service must be resolved." },
+    { "name": "Naic–Indang Jeepney Terminal", "clear_coordinates": true, "reason": "Stored coordinate is a Plus Code center, not a verified boarding pin; possibly a Grand Central bay." },
+    { "name": "Naic Grand Central Terminal Extension — Tricycle Terminal", "clear_coordinates": true, "reason": "Approximate Plus Code center; distinct extension and boarding location unresolved." },
+    { "name": "Ciudad Tricycle Terminal (GASEBO)", "clear_coordinates": true, "reason": "Directory corroborates the name, but the saved point is a Plus Code center and road-name conflict remains. Preserve private candidate; obtain precise boarding pin." },
+    { "name": "CN TODA Terminal", "clear_coordinates": true, "reason": "Plus Code center and user-supplied acronym only. Municipality, boarding point and association identity unresolved. Do not merge with NC TODA." }
+  ],
+  "route_holds": [
+    { "code": "BUS-NAIC-PITX-001", "reason": "Genesis officially advertises Saulog Naic–PITX and PITX corroborates the corridor. Saved OSM relation 9353211 is incomplete and names a different operator; do not present it as verified Saulog alignment. Preserve route, endpoints and road trace privately for operator confirmation.", "sources": ["https://www.genesistransportserviceinc.com/", "https://pitx.ph/passengers-guide/transport/how-to-get-to-pitx/", "https://www.openstreetmap.org/relation/9353211"] },
+    { "code": "BUS-NAIC-TANZA-001", "reason": "User-supplied service claim with unresolved boarding identity; OSRM only establishes a drivable road. Preserve privately; withdraw route and geometry approval." }
+  ],
+  "additional_sources": [
+    { "url": "https://otc.gov.ph/wp-content/uploads/2023/08/TC-Masterlist-as-of-July-2023-PDF.pdf", "finding": "Naic cooperative registered addresses support organization existence, not current routes, terminal assignments or fares." },
+    { "url": "https://www.pea.gov.ph/wp-content/uploads/2024/04/PRA_5-Year_Social_Development_and_Management_Program_d.pdf", "finding": "Documents Grand Central at Naic Public Market, Ibayo Silangan; does not establish an exact boarding pin." },
+    { "url": "https://mapcarta.com/N10982697505", "finding": "Pasinaya North named transport facility and mapped location corroborated. Conflicting barangay and current TODA/service details remain private review items." },
+    { "url": "https://mapcarta.com/N10982699705", "finding": "Pasinaya West named transport facility and mapped location corroborated. Current TODA/service details remain private review items." },
+    { "url": "https://ltfrb.gov.ph/fare-guide/", "finding": "Retrieval returned HTTP 403. No complete current applicable fare matrix obtained; no amount inferred." }
+  ]
+}

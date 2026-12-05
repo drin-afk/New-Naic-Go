@@ -1,0 +1,612 @@
+[
+  {
+    "method": "POST",
+    "path": "/auth/register-commuter",
+    "handler": "registerCommuter"
+  },
+  {
+    "method": "POST",
+    "path": "/auth/register-driver",
+    "handler": "registerDriver"
+  },
+  {
+    "method": "POST",
+    "path": "/auth/login",
+    "handler": "login"
+  },
+  {
+    "method": "POST",
+    "path": "/auth/logout",
+    "handler": "logout"
+  },
+  {
+    "method": "GET",
+    "path": "/auth/me",
+    "handler": "me"
+  },
+  {
+    "method": "POST",
+    "path": "/auth/forgot-password",
+    "handler": "forgotPassword"
+  },
+  {
+    "method": "POST",
+    "path": "/auth/reset-password",
+    "handler": "resetPassword"
+  },
+  {
+    "method": "POST",
+    "path": "/auth/verify-email",
+    "handler": "verifyEmail"
+  },
+  {
+    "method": "POST",
+    "path": "/auth/resend-verification",
+    "handler": "resendVerification"
+  },
+  {
+    "method": "PATCH",
+    "path": "/auth/password",
+    "handler": "changePassword"
+  },
+  {
+    "method": "GET",
+    "path": "/overview",
+    "handler": "overview"
+  },
+  {
+    "method": "GET",
+    "path": "/places",
+    "handler": "places"
+  },
+  {
+    "method": "GET",
+    "path": "/vehicle-types",
+    "handler": "vehicleTypes"
+  },
+  {
+    "method": "GET",
+    "path": "/terminals",
+    "handler": "listTerminals"
+  },
+  {
+    "method": "GET",
+    "path": "/terminals/events",
+    "handler": "terminalEvents"
+  },
+  {
+    "method": "GET",
+    "path": "/terminals/:id",
+    "handler": "getTerminal"
+  },
+  {
+    "method": "POST",
+    "path": "/terminals/:id/directions",
+    "handler": "getWalkingDirections"
+  },
+  {
+    "method": "POST",
+    "path": "/journeys/directions",
+    "handler": "journeyDirections"
+  },
+  {
+    "method": "GET",
+    "path": "/routes",
+    "handler": "searchRoutes"
+  },
+  {
+    "method": "GET",
+    "path": "/routes/:id",
+    "handler": "getRoute"
+  },
+  {
+    "method": "GET",
+    "path": "/routes/:id/alternatives",
+    "handler": "routeAlternatives"
+  },
+  {
+    "method": "GET",
+    "path": "/fares",
+    "handler": "listFares"
+  },
+  {
+    "method": "GET",
+    "path": "/availability",
+    "handler": "listAvailability"
+  },
+  {
+    "method": "GET",
+    "path": "/road-obstructions",
+    "handler": "listObstructions"
+  },
+  {
+    "method": "GET",
+    "path": "/fare-quote",
+    "handler": "quote"
+  },
+  {
+    "method": "GET",
+    "path": "/locations/search",
+    "handler": "searchAddress"
+  },
+  {
+    "method": "GET",
+    "path": "/notifications",
+    "handler": "list"
+  },
+  {
+    "method": "PATCH",
+    "path": "/notifications/:id/read",
+    "handler": "markRead"
+  },
+  {
+    "method": "POST",
+    "path": "/notifications/read-all",
+    "handler": "markAllRead"
+  },
+  {
+    "method": "GET",
+    "path": "/commuter/profile",
+    "handler": "getProfile"
+  },
+  {
+    "method": "PATCH",
+    "path": "/commuter/profile",
+    "handler": "updateProfile"
+  },
+  {
+    "method": "GET",
+    "path": "/commuter/reports",
+    "handler": "listReports"
+  },
+  {
+    "method": "POST",
+    "path": "/commuter/reports",
+    "handler": "createReport"
+  },
+  {
+    "method": "GET",
+    "path": "/commuter/reports/:id",
+    "handler": "getReport"
+  },
+  {
+    "method": "POST",
+    "path": "/commuter/reports/:id/responses",
+    "handler": "respondToReport"
+  },
+  {
+    "method": "GET",
+    "path": "/commuter/reports/:id/evidence/:fileId",
+    "handler": "downloadOwnEvidence"
+  },
+  {
+    "method": "GET",
+    "path": "/driver/profile",
+    "handler": "getProfile"
+  },
+  {
+    "method": "PATCH",
+    "path": "/driver/profile",
+    "handler": "updateProfile"
+  },
+  {
+    "method": "GET",
+    "path": "/driver/dashboard",
+    "handler": "dashboard"
+  },
+  {
+    "method": "GET",
+    "path": "/driver/assignments",
+    "handler": "assignments"
+  },
+  {
+    "method": "GET",
+    "path": "/driver/vehicles",
+    "handler": "vehicles"
+  },
+  {
+    "method": "PATCH",
+    "path": "/driver/vehicles/:id",
+    "handler": "updateVehicle"
+  },
+  {
+    "method": "GET",
+    "path": "/driver/availability",
+    "handler": "availabilityHistory"
+  },
+  {
+    "method": "POST",
+    "path": "/driver/availability",
+    "handler": "reportAvailability"
+  },
+  {
+    "method": "GET",
+    "path": "/driver/update-requests",
+    "handler": "listUpdateRequests"
+  },
+  {
+    "method": "POST",
+    "path": "/driver/update-requests",
+    "handler": "createUpdateRequest"
+  },
+  {
+    "method": "GET",
+    "path": "/driver/options",
+    "handler": "options"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/dashboard",
+    "handler": "dashboard"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/options",
+    "handler": "options"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/transportation-types",
+    "handler": "listTypes"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/transportation-types",
+    "handler": "createType"
+  },
+  {
+    "method": "PUT",
+    "path": "/admin/transportation-types/:id",
+    "handler": "updateType"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/locations/search",
+    "handler": "searchAddress"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/locations/destinations",
+    "handler": "destinations"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/locations/reverse",
+    "handler": "reverseAddress"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/research/completeness",
+    "handler": "completeness"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/research/completion",
+    "handler": "list"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/research/completion/run",
+    "handler": "run"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/research/completion/review",
+    "handler": "review"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/research/run",
+    "handler": "startResearch"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/research/runs/:id",
+    "handler": "researchRun"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/research/queue",
+    "handler": "reviewQueue"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/research/review",
+    "handler": "reviewResearch"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/research/autofill",
+    "handler": "autofill"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/research/route-autofill",
+    "handler": "routeAutofill"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/research/sources",
+    "handler": "registerSource"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/research/pdf-extract",
+    "handler": "extractPdfSource"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/research/pdf-draft-rule",
+    "handler": "createDraftRuleFromPdf"
+  },
+  {
+    "method": "PUT",
+    "path": "/admin/research/rules/:id",
+    "handler": "saveRule"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/research/fare-links",
+    "handler": "linkRule"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/operators",
+    "handler": "listOperators"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/operators",
+    "handler": "createOperator"
+  },
+  {
+    "method": "PUT",
+    "path": "/admin/operators/:id",
+    "handler": "updateOperator"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/terminals",
+    "handler": "listTerminals"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/terminals/import-research",
+    "handler": "importTerminals"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/terminals/validate-coordinates",
+    "handler": "validateCoordinates"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/terminals/publish-eligible",
+    "handler": "publish"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/terminals/synchronize",
+    "handler": "synchronize"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/terminals/duplicates",
+    "handler": "checkDuplicates"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/terminals",
+    "handler": "createTerminal"
+  },
+  {
+    "method": "PUT",
+    "path": "/admin/terminals/:id",
+    "handler": "updateTerminal"
+  },
+  {
+    "method": "DELETE",
+    "path": "/admin/terminals/:id",
+    "handler": "deleteTerminal"
+  },
+  {
+    "method": "PATCH",
+    "path": "/admin/terminals/:id/status",
+    "handler": "setTerminalStatus"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/routes/road-preview",
+    "handler": "previewRoad"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/routes",
+    "handler": "listRoutes"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/routes/:id",
+    "handler": "getRoute"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/routes",
+    "handler": "createRoute"
+  },
+  {
+    "method": "PUT",
+    "path": "/admin/routes/:id",
+    "handler": "updateRoute"
+  },
+  {
+    "method": "DELETE",
+    "path": "/admin/routes/:id",
+    "handler": "deleteRoute"
+  },
+  {
+    "method": "PATCH",
+    "path": "/admin/routes/:id/status",
+    "handler": "setRouteStatus"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/fares",
+    "handler": "listFares"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/fares/preview",
+    "handler": "previewFare"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/fares",
+    "handler": "createFare"
+  },
+  {
+    "method": "PUT",
+    "path": "/admin/fares/:id",
+    "handler": "updateFare"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/vehicles",
+    "handler": "listVehicles"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/vehicles",
+    "handler": "createVehicle"
+  },
+  {
+    "method": "PUT",
+    "path": "/admin/vehicles/:id",
+    "handler": "updateVehicle"
+  },
+  {
+    "method": "PATCH",
+    "path": "/admin/vehicles/:id/status",
+    "handler": "setVehicleStatus"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/vehicles/:id/availability",
+    "handler": "vehicleAvailabilityHistory"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/assignments",
+    "handler": "listAssignments"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/assignments",
+    "handler": "createAssignment"
+  },
+  {
+    "method": "PATCH",
+    "path": "/admin/assignments/:id/end",
+    "handler": "endAssignment"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/drivers",
+    "handler": "listDrivers"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/drivers",
+    "handler": "createDriver"
+  },
+  {
+    "method": "PUT",
+    "path": "/admin/drivers/:id",
+    "handler": "updateDriver"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/drivers/:id/approve",
+    "handler": "approveDriver"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/drivers/:id/reject",
+    "handler": "rejectDriver"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/users",
+    "handler": "listUsers"
+  },
+  {
+    "method": "PATCH",
+    "path": "/admin/users/:id/status",
+    "handler": "setUserStatus"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/update-requests",
+    "handler": "listUpdateRequests"
+  },
+  {
+    "method": "PATCH",
+    "path": "/admin/update-requests/:id",
+    "handler": "reviewUpdateRequest"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/reports",
+    "handler": "listReports"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/reports/:id",
+    "handler": "getReport"
+  },
+  {
+    "method": "PATCH",
+    "path": "/admin/reports/:id",
+    "handler": "updateReport"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/reports/:id/evidence/:fileId",
+    "handler": "downloadEvidence"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/obstructions",
+    "handler": "listObstructions"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/obstructions",
+    "handler": "createObstruction"
+  },
+  {
+    "method": "PUT",
+    "path": "/admin/obstructions/:id",
+    "handler": "updateObstruction"
+  },
+  {
+    "method": "PATCH",
+    "path": "/admin/obstructions/:id/resolve",
+    "handler": "resolveObstruction"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/analytics",
+    "handler": "listReportTypes"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/analytics/:type",
+    "handler": "runReport"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/audit-logs",
+    "handler": "listAuditLogs"
+  }
+]

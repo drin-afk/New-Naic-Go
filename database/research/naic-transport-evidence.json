@@ -1,0 +1,426 @@
+{
+  "version": "naic-transport-evidence-2026-11-18",
+  "reviewed_on": "2026-11-18",
+  "sources": {
+    "saulog": {
+      "title": "OpenStreetMap Saulog terminal",
+      "url": "https://www.openstreetmap.org/node/2097822503",
+      "osm_node": 2097822503,
+      "kind": "map_node"
+    },
+    "jeepney": {
+      "title": "OpenStreetMap Naic Jeepney Terminal",
+      "url": "https://www.openstreetmap.org/node/8528036518",
+      "osm_node": 8528036518,
+      "kind": "map_node"
+    },
+    "stop": {
+      "title": "OpenStreetMap Naic Transport Terminal stop position",
+      "url": "https://www.openstreetmap.org/node/9565571885",
+      "osm_node": 9565571885,
+      "kind": "map_node"
+    },
+    "north": {
+      "title": "OpenStreetMap Pasinaya Homes North",
+      "url": "https://www.openstreetmap.org/node/10982697505",
+      "osm_node": 10982697505,
+      "kind": "map_node"
+    },
+    "west": {
+      "title": "OpenStreetMap Pasinaya Homes West",
+      "url": "https://www.openstreetmap.org/node/10982699705",
+      "osm_node": 10982699705,
+      "kind": "map_node"
+    },
+    "north_directory": {
+      "title": "Mapcarta North listing",
+      "url": "https://mapcarta.com/N10982697505",
+      "kind": "secondary"
+    },
+    "west_directory": {
+      "title": "Mapcarta West listing",
+      "url": "https://mapcarta.com/N10982699705",
+      "kind": "secondary"
+    },
+    "hvr": {
+      "title": "Waze HVR Tricycle Terminal listing",
+      "url": "https://www.waze.com/live-map/directions/ph/calabarzon/naic/hvr-tricycle-terminal?to=place.ChIJsXJuwpQpljMRHwflURCR47M",
+      "kind": "secondary"
+    },
+    "genesis": {
+      "title": "Genesis Transport operator route directory",
+      "url": "https://www.genesistransportserviceinc.com/",
+      "kind": "operator"
+    },
+    "pitx": {
+      "title": "PITX official access guide",
+      "url": "https://pitx.ph/passengers-guide/transport/how-to-get-to-pitx/",
+      "kind": "operator"
+    },
+    "osm28": {
+      "title": "OpenStreetMap route 28 relation 9353211",
+      "url": "https://www.openstreetmap.org/relation/9353211",
+      "kind": "map_relation"
+    },
+    "busmaps28": {
+      "title": "BusMaps route 28 directional listing",
+      "url": "https://busmaps.com/en/philippines/public_transit-line-28-4244433761-2850522177",
+      "kind": "secondary"
+    },
+    "busmaps58": {
+      "title": "BusMaps route 58 directional listing",
+      "url": "https://busmaps.com/en/philippines/public_transit-line-58-3619437934-3539123504",
+      "kind": "secondary"
+    },
+    "dasma": {
+      "title": "BusMaps Dasmariñas–Naic listing",
+      "url": "https://busmaps.com/fil/philippines/public_transit-line-Dn-3466012521-4153470046",
+      "kind": "secondary"
+    },
+    "otc": {
+      "title": "Office of Transportation Cooperatives October 2022 list",
+      "url": "https://otc.gov.ph/wp-content/uploads/2022/11/TC-List-as-of-October-2022.pdf",
+      "kind": "registry"
+    },
+    "indang": {
+      "title": "Indang–Naic station directory",
+      "url": "https://www.puertoparrot.com/service/show/cavite/indang/81249/indang-naic-jeepney-station",
+      "kind": "secondary"
+    },
+    "cavite": {
+      "title": "LTFRB Resolution 053 Series 2024",
+      "url": "https://ltfrb.gov.ph/wp-content/uploads/2024/05/RESO-053-S-2024-1.pdf",
+      "kind": "regulator"
+    },
+    "jica": {
+      "title": "JICA CALA East–West Road survey (2005 survey)",
+      "url": "https://openjicareport.jica.go.jp/pdf/11844016_02.pdf",
+      "kind": "historical"
+    },
+    "sec": {
+      "title": "SEC historical compliance list, CN200906308",
+      "url": "https://www.sec.gov.ph/wp-content/uploads/2019/12/2016Suspension_2009RegisteredCorporations.pdf",
+      "kind": "historical_registry"
+    },
+    "ordinance": {
+      "title": "Sangguniang Bayan Naic Ordinance 2025-19 register entry",
+      "url": "https://sbnaic.com/ordinances?page=1",
+      "kind": "ordinance_register"
+    },
+    "ltfrb": {
+      "title": "LTFRB official fare guide",
+      "url": "https://ltfrb.gov.ph/fare-guide/",
+      "kind": "fare_index"
+    }
+  },
+  "terminals": [
+    {
+      "category": "terminal_facility",
+      "jurisdiction_status": "documented_naic",
+      "road_access": "needs_review",
+      "coordinate_status": "map_supported",
+      "verification_status": "unverified",
+      "key": "osm-2097822503",
+      "legacy_key": "naic-research-01",
+      "name": "Saulog Transit – Naic Terminal",
+      "address": "Antero Soriano Highway, Naic, Cavite",
+      "latitude": 14.3217824,
+      "longitude": 120.7718384,
+      "vehicle_types": [
+        "bus"
+      ],
+      "sources": [
+        "saulog",
+        "genesis"
+      ],
+      "notes": "OSM facility pin. Genesis confirms service to PITX. Preserve any administrator boarding pin and hold barangay for confirmation."
+    },
+    {
+      "category": "terminal_facility",
+      "jurisdiction_status": "documented_naic",
+      "road_access": "needs_review",
+      "coordinate_status": "map_supported",
+      "verification_status": "unverified",
+      "key": "osm-8528036518",
+      "legacy_key": "naic-research-05",
+      "name": "Naic Jeepney Terminal",
+      "address": "Near Naic Municipal Hall, Naic, Cavite",
+      "latitude": 14.3218555,
+      "longitude": 120.7705956,
+      "vehicle_types": [
+        "jeepney"
+      ],
+      "sources": [
+        "jeepney"
+      ],
+      "notes": "OSM description references Trece Martires, while its generic station tags say bus. Do not infer current operator, or equate this location to the separately listed Naic–Trece bay."
+    },
+    {
+      "category": "loading_point",
+      "jurisdiction_status": "documented_naic",
+      "road_access": "needs_review",
+      "coordinate_status": "map_supported",
+      "verification_status": "unverified",
+      "key": "osm-9565571885",
+      "possible_alias_of": "naic-research-03",
+      "name": "Naic Transport Terminal",
+      "address": "Naic Public Market area, Naic, Cavite",
+      "latitude": 14.3209478,
+      "longitude": 120.7681044,
+      "vehicle_types": [],
+      "sources": [
+        "stop",
+        "busmaps58"
+      ],
+      "notes": "Mapped bus stop_position; retain as potential Grand Central boarding bay, not a second facility. Route 58 use is a secondary report."
+    },
+    {
+      "category": "terminal_facility",
+      "jurisdiction_status": "documented_naic",
+      "road_access": "needs_review",
+      "coordinate_status": "map_supported",
+      "verification_status": "unverified",
+      "key": "osm-10982697505",
+      "name": "Pasinaya Homes North Tricycle Terminal",
+      "address": "Pasinaya Access Road, Naic, Cavite",
+      "barangay": null,
+      "latitude": 14.324518,
+      "longitude": 120.8011608,
+      "vehicle_types": [
+        "tricycle"
+      ],
+      "sources": [
+        "north",
+        "north_directory"
+      ],
+      "notes": "OSM publishes a crowd-sourced opening-hours tag; operating schedule awaits confirmation. OSM address tag says Timalan Balsahan and Mapcarta says Sabang. Barangay, TODA, current services and exact boarding pin need confirmation."
+    },
+    {
+      "category": "terminal_facility",
+      "jurisdiction_status": "documented_naic",
+      "road_access": "needs_review",
+      "coordinate_status": "map_supported",
+      "verification_status": "unverified",
+      "key": "osm-10982699705",
+      "name": "Pasinaya Homes West Tricycle Terminal",
+      "address": "Pasinaya Access Road, Naic, Cavite",
+      "barangay": null,
+      "latitude": 14.3227821,
+      "longitude": 120.8027145,
+      "vehicle_types": [
+        "tricycle"
+      ],
+      "sources": [
+        "west",
+        "west_directory"
+      ],
+      "notes": "OSM position differs from supplied 14.3239500, 120.8023400 (approximately 136 m). Use the OSM position as a reviewable map pin. OSM address tag says Timalan Balsahan and Mapcarta says Sabang. Barangay, TODA, current services and exact boarding pin need confirmation."
+    },
+    {
+      "category": "terminal_facility",
+      "jurisdiction_status": "needs_review",
+      "road_access": "needs_review",
+      "coordinate_status": "unconfirmed",
+      "verification_status": "unverified",
+      "key": "naic-hvr-terminal",
+      "name": "HVR Tricycle Terminal",
+      "address": "Mapped as 8QRR+3JG, Naic, Cavite",
+      "latitude": null,
+      "longitude": null,
+      "vehicle_types": [
+        "tricycle"
+      ],
+      "sources": [
+        "hvr",
+        "busmaps28"
+      ],
+      "notes": "Two directories name the point. Confirm physical identity, exact location, actual hours, association and service. Do not infer a pin from the Plus Code."
+    }
+  ],
+  "operators": [
+    {
+      "key": "operator-saulog",
+      "name": "Saulog Transit Inc.",
+      "organization_type": "operator",
+      "sources": [
+        "genesis"
+      ],
+      "vehicle_types": [
+        "bus"
+      ],
+      "terminal_key": "naic-research-01",
+      "notes": "Genesis lists Saulog’s Naic to PITX service. No claim about the Route 28 franchise, timetable or exact bay."
+    },
+    {
+      "key": "sec-cn200906308",
+      "name": "Naic Poblacion TODA Association Inc.",
+      "organization_type": "toda",
+      "sources": [
+        "sec"
+      ],
+      "vehicle_types": [
+        "tricycle"
+      ],
+      "notes": "Historical SEC filing-compliance list only. Current SEC standing, official acronym, LGU recognition, terminals, service area and routes unknown."
+    }
+  ],
+  "routes": [
+    {
+      "verification_status": "unverified",
+      "fare_type": "requires_confirmation",
+      "amount_min": null,
+      "amount_max": null,
+      "operating_hours": null,
+      "key": "BUS-NAIC-PITX-001",
+      "origin_key": "naic-research-01",
+      "origin": "Saulog Transit – Naic Terminal",
+      "destination": "PITX, Parañaque",
+      "vehicle_type": "bus",
+      "operator_key": "operator-saulog",
+      "outside_naic": true,
+      "sources": [
+        "genesis",
+        "pitx",
+        "osm28",
+        "busmaps28"
+      ],
+      "import_route": true,
+      "notes": "Operator and PITX document the service corridor. OSM relation 9353211 v102 is incomplete and names One Cavite Transport Operators, Inc., while Genesis lists Saulog. Mapped stops and geometry remain separate review evidence."
+    },
+    {
+      "verification_status": "unverified",
+      "fare_type": "requires_confirmation",
+      "amount_min": null,
+      "amount_max": null,
+      "operating_hours": null,
+      "key": "BUS-NAIC-TANZA-001",
+      "origin_key": "naic-research-02",
+      "origin": "Naic Baby Bus Terminal",
+      "destination": "Tanza, Cavite",
+      "vehicle_type": "bus",
+      "outside_naic": true,
+      "sources": [
+        "jica",
+        "busmaps28"
+      ],
+      "notes": "Historical mini-bus Naic–Zapote and current Route 28 corridor include the broader area. Evidence does not establish a standalone Naic Baby Bus Terminal to Tanza service."
+    },
+    {
+      "verification_status": "unverified",
+      "fare_type": "requires_confirmation",
+      "amount_min": null,
+      "amount_max": null,
+      "operating_hours": null,
+      "key": "JEEP-NAIC-TRECE-001",
+      "origin_key": "naic-research-06",
+      "origin": "Naic–Trece Jeepney Terminal",
+      "destination": "Trece Martires",
+      "vehicle_type": "jeepney",
+      "outside_naic": true,
+      "sources": [
+        "otc",
+        "jeepney"
+      ],
+      "import_route": true,
+      "notes": "OSM references Trece at a mapped jeepney station and OTC records the cooperative’s registered Grand Central address. Exact authorized bay, service alignment and complete stops remain unverified."
+    },
+    {
+      "verification_status": "unverified",
+      "fare_type": "requires_confirmation",
+      "amount_min": null,
+      "amount_max": null,
+      "operating_hours": null,
+      "key": "JEEP-NAIC-INDANG-001",
+      "origin_key": "naic-research-07",
+      "origin": "Naic–Indang Jeepney Terminal",
+      "destination": "Indang",
+      "vehicle_type": "jeepney",
+      "outside_naic": true,
+      "sources": [
+        "indang"
+      ],
+      "import_route": true,
+      "notes": "Indang-side station directory corroborates the corridor. The Naic origin bay is a provisional local record. Current authorization, stops and geometry remain unverified."
+    },
+    {
+      "verification_status": "unverified",
+      "fare_type": "requires_confirmation",
+      "amount_min": null,
+      "amount_max": null,
+      "operating_hours": null,
+      "key": "BUS-NAIC-ALABANG-REVIEW",
+      "origin_key": "naic-research-03",
+      "origin": "Naic Transport Terminal",
+      "destination": "Vista Terminal Exchange, Alabang",
+      "vehicle_type": "bus",
+      "outside_naic": true,
+      "sources": [
+        "busmaps58",
+        "stop"
+      ],
+      "notes": "Secondary Route 58 listing. Exact origin boarding bay, operator assignment and current service need direct confirmation."
+    },
+    {
+      "verification_status": "unverified",
+      "fare_type": "requires_confirmation",
+      "amount_min": null,
+      "amount_max": null,
+      "operating_hours": null,
+      "key": "JEEP-NAIC-DASMA-REVIEW",
+      "origin_key": "naic-research-05",
+      "origin": "Naic Jeepney Terminal",
+      "destination": "Dasmariñas",
+      "vehicle_type": "jeepney",
+      "outside_naic": true,
+      "sources": [
+        "dasma"
+      ],
+      "notes": "Secondary listing has contradictory mode and direction labeling, including a segment terminating in Trece. The full route requires confirmation."
+    },
+    {
+      "verification_status": "unverified",
+      "fare_type": "requires_confirmation",
+      "amount_min": null,
+      "amount_max": null,
+      "operating_hours": null,
+      "key": "JEEP-NAIC-CAVITE-CITY-REVIEW",
+      "origin": null,
+      "destination": "Cavite City",
+      "vehicle_type": "jeepney",
+      "outside_naic": true,
+      "sources": [
+        "cavite"
+      ],
+      "notes": "Regulator lists the Cavite City–Naic PUJ corridor. Current Naic boarding location, direction-specific service and operator are missing."
+    }
+  ],
+  "unresolved": [
+    {
+      "label": "MMG TODA",
+      "notes": "Supplied name only. No independent association or terminal record tied to Naic. No invented expansion, service or pin."
+    },
+    {
+      "label": "CN TODA and NC TODA",
+      "notes": "Separate community labels in the earlier catalog. No legal identity or authoritative directory match."
+    },
+    {
+      "label": "BBS TODA, near town plaza",
+      "notes": "Secondary map mention only. Confirm distinct boarding site and TRU identity.",
+      "url": "https://mapcarta.com/W879491985"
+    },
+    {
+      "label": "Naic tricycle fares",
+      "notes": "Ordinance 2025-19 listed as approved. Full text, fare table, effective date, shared/special rates and route assignments were unavailable.",
+      "sources": [
+        "ordinance"
+      ]
+    },
+    {
+      "label": "Bus and jeepney fares",
+      "notes": "No published fare applicable to the specific operator, service class and Naic origin/destination pair was established.",
+      "sources": [
+        "ltfrb"
+      ]
+    }
+  ]
+}

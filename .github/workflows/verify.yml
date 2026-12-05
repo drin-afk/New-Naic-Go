@@ -1,0 +1,54 @@
+name: Verify NaicGo
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: synthetic-ci-only
+          POSTGRES_DB: naicgo_db
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd="pg_isready -U postgres -d naicgo_db"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: synthetic-ci-only
+      PGDATABASE: naicgo_db
+      JWT_SECRET: isolated-ci-secret-with-no-production-use-123456789
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24.22.1
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+      - run: npm ci --prefix server
+      - run: npm ci --prefix client
+      - name: Initialize empty reference schema
+        run: node server/scripts/init-ci-schema.js
+      - run: npm run lint --prefix server
+      - run: npm test --prefix server
+      - run: npm run verify:build --prefix client
+      - run: npm audit --audit-level=moderate --prefix server
+      - run: npm audit --audit-level=moderate --prefix client
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: client
+      - run: npm run test:e2e:all
+        working-directory: client
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: verification-evidence
+          path: |
+            docs/remediation/evidence/browser-results.json
+            client/test-results/

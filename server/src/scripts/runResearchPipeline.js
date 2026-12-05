@@ -1,0 +1,6 @@
+const fs=require('node:fs');const path=require('node:path');const {spawnSync}=require('node:child_process');const {query,pool}=require('../config/db');
+(async()=>{const apply=process.argv.includes('--apply');if(!apply){console.log('Use --apply to back up, migrate and run the actual source research workflow.');return;}
+ const result=spawnSync(process.execPath,[path.join(__dirname,'importRouteCandidates.js'),'--apply'],{encoding:'utf8',windowsHide:true,timeout:60000});if(result.status!==0)throw Error('Backup/import prerequisite failed: '+result.stderr);console.log(result.stdout);
+ await require('./verifyPostgresSchema').verifySchema(query);
+ const service=require('../modules/terminals/research-pipeline.service');const before=await service.completeness();const row=await query("INSERT INTO research_runs (status) VALUES ('running') RETURNING id");const report=await service.runPipeline(row.insertId);const out=path.join(__dirname,'../../../docs/phase13-execution.json');fs.writeFileSync(out,JSON.stringify({run_id:row.insertId,before,report},null,2));console.log(JSON.stringify({run_id:row.insertId,...report,completeness:report.completeness?.counts},null,2));
+})().catch(e=>{console.error(e.message);process.exitCode=1;}).finally(()=>pool.end());

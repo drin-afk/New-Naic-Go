@@ -1,0 +1,3 @@
+-- Transportation demo seeds have been removed.
+-- Fresh installs contain only supported vehicle-type reference data from schema.sql.
+-- Import sourced records as private drafts, then review evidence before publication.

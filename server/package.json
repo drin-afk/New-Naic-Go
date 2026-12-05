@@ -1,0 +1,62 @@
+{
+  "name": "naicgo-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NaicGo REST API (Node.js + Express + PostgreSQL)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "create-admin": "node src/scripts/createAdmin.js",
+    "test:backup-restore": "node src/scripts/testBackupRestore.js",
+    "test": "node --test --test-concurrency=1",
+    "test:structure": "node --test tests/structure.test.js",
+    "migrate:terminals": "node src/scripts/migrateTerminals.js",
+    "import:terminal-research": "node src/scripts/importTerminalResearch.js",
+    "import:transport-evidence": "node src/scripts/importTransportEvidence.js",
+    "inspect:terminals": "node src/scripts/inspectTerminals.js",
+    "migrate:terminal-publication": "node src/scripts/migrateTerminalPublication.js",
+    "import:terminal-coordinates": "node src/scripts/importTerminalCoordinates.js",
+    "research:transport": "node src/scripts/runResearchPipeline.js",
+    "research:complete": "node src/scripts/completeTransportData.js",
+    "test:terminals": "node --test tests/terminals.test.js",
+    "test:directions": "node --test tests/directions.test.js",
+    "migrate:simplification": "node src/scripts/migrateSimplification.js",
+    "cleanup:transport": "node src/scripts/cleanupTransportation.js",
+    "migrate:practical-transport": "node src/scripts/migratePracticalTransport.js",
+    "migrate:route-finder": "node src/scripts/migrateRouteFinder.js",
+    "lint": "eslint src scripts && node scripts/check-syntax.js",
+    "migrate:security": "node src/scripts/migrateSecurity.js",
+    "test:remediation": "node --test tests/security-remediation.test.js tests/operations-remediation.test.js tests/mailer-remediation.test.js",
+    "migrate:geometry": "node src/scripts/migrateGeometryGuard.js",
+    "db:init": "node src/scripts/initPostgres.js",
+    "db:migrate:mysql": "node src/scripts/migrateMySqlToPostgres.js",
+    "backup:mysql": "node src/scripts/backupMySql.js --verify-restore",
+    "test:migration": "node src/scripts/testMigrationSafety.js"
+  },
+  "engines": {
+    "node": "^24.22.1 || ^26.12.1"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^2.0.2",
+    "nodemailer": "10.6.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "17.14.0",
+    "mysql2": "^3.26.0",
+    "supertest": "^7.1.0"
+  }
+}
