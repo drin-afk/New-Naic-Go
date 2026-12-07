@@ -16,6 +16,7 @@ if (env.trustProxy) app.set('trust proxy', env.trustProxy);
 
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'same-site' },
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],

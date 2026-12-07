@@ -92,6 +92,7 @@ test('production app serves client/dist SPA with CSP and uses RENDER_EXTERNAL_UR
         const rootRes = await fetch(base + '/');
         assert.equal(rootRes.status, 200);
         assert.match(rootRes.headers.get('content-type') || '', /text\\/html/);
+        assert.equal(rootRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
         const csp = rootRes.headers.get('content-security-policy') || '';
         assert.match(csp, /tile\\.openstreetmap\\.org/);
         assert.match(csp, /fonts\\.googleapis\\.com/);
