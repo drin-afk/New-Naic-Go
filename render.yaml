@@ -1,0 +1,59 @@
+databases:
+  - name: naicgo-db
+    plan: free
+    databaseName: naicgo_db
+    user: naicgo_app
+
+services:
+  - type: web
+    name: naicgo
+    runtime: node
+    plan: free
+    buildCommand: npm ci --prefix client && VITE_API_BASE_URL=/api npm run build --prefix client && npm ci --omit=dev --prefix server
+    startCommand: node server/src/scripts/renderBootstrap.js && node server/src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: TRUST_PROXY
+        value: "1"
+      - key: PGSSL
+        value: "false"
+      - key: PGHOST
+        fromDatabase:
+          name: naicgo-db
+          property: host
+      - key: PGPORT
+        fromDatabase:
+          name: naicgo-db
+          property: port
+      - key: PGDATABASE
+        fromDatabase:
+          name: naicgo-db
+          property: database
+      - key: PGUSER
+        fromDatabase:
+          name: naicgo-db
+          property: user
+      - key: PGPASSWORD
+        fromDatabase:
+          name: naicgo-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REQUIRE_EMAIL_VERIFICATION
+        value: "false"
+      - key: OSRM_BASE_URL
+        value: https://router.project-osrm.org
+      - key: VALHALLA_BASE_URL
+        value: https://valhalla1.openstreetmap.de
+      - key: ADMIN_BOOTSTRAP_USERNAME
+        value: admin
+      - key: ADMIN_BOOTSTRAP_EMAIL
+        value: admin@naicgo.local
+      - key: ADMIN_BOOTSTRAP_NAME
+        value: System Administrator
+      - key: ADMIN_BOOTSTRAP_PASSWORD
+        sync: false

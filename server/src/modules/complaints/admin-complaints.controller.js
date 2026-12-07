@@ -169,5 +169,5 @@ exports.downloadEvidence = asyncHandler(async (req, res) => {
   const [row] = await query('SELECT * FROM driver_report_evidence WHERE id = ? AND report_id = ?', [req.params.fileId, req.params.id]);
   if (!row) throw ApiError.notFound('File not found.');
   await audit(req, 'complaint.evidence_viewed', 'driver_report', Number(req.params.id), { file_id: row.id });
-  evidence.send(res, row);
+  await evidence.send(res, row);
 });

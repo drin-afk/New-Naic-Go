@@ -1,3 +1,5 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -10,11 +12,24 @@ const { originCheck, rateLimiters, notFound, errorHandler } = require('./shared/
 
 const app = express();
 app.disable('x-powered-by');
-if (env.trustProxy) app.set('trust proxy', 1);
+if (env.trustProxy) app.set('trust proxy', env.trustProxy);
 
 app.use(helmet({
-  // The API only serves JSON and private file downloads; the React app sets its own CSP.
   crossOriginResourcePolicy: { policy: 'same-site' },
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org', 'https://*.tile.openstreetmap.org'],
+      connectSrc: ["'self'"],
+      frameAncestors: ["'none'"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
+    },
+  },
 }));
 app.use(cors({
   origin: (origin, cb) => {
@@ -41,6 +56,18 @@ app.get('/api/health', async (req, res) => {
 app.use(require('./modules/terminals/terminal-events').terminalMutationEvents);
 app.use('/api', rateLimiters.api, originCheck, routes);
 app.use('/api', notFound);
+
+const clientDist = path.resolve(__dirname, '../../client/dist');
+if (env.isProd && fs.existsSync(path.join(clientDist, 'index.html'))) {
+  app.use('/assets', express.static(path.join(clientDist, 'assets'), { maxAge: '1y', immutable: true }));
+  app.use(express.static(clientDist, { index: false }));
+  app.get('*', (req, res, next) => {
+    if (req.path === '/api' || req.path.startsWith('/api/')) return next();
+    res.setHeader('Cache-Control', 'no-cache');
+    return res.sendFile(path.join(clientDist, 'index.html'));
+  });
+}
+
 app.use(errorHandler);
 
 module.exports = app;

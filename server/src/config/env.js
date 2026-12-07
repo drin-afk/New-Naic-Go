@@ -21,6 +21,36 @@ if (isProd && (jwtSecret.length < 32 || /^(?:change-me|replace-with|dev-only)/i.
   throw new Error('JWT_SECRET must be a long random value in production.');
 }
 
+function readSslCa() {
+  if (process.env.PGSSL_CA_FILE) {
+    return require('node:fs').readFileSync(process.env.PGSSL_CA_FILE, 'utf8');
+  }
+  const raw = (process.env.PGSSL_CA || '').trim();
+  if (!raw) return undefined;
+  if (raw.includes('-----BEGIN')) return raw.replace(/\\n/g, '\n');
+  return Buffer.from(raw, 'base64').toString('utf8');
+}
+
+function parseTrustProxy(raw) {
+  const value = String(raw || '').trim();
+  if (value === 'true') return 1;
+  if (/^[1-9]\d?$/.test(value)) return parseInt(value, 10);
+  return false;
+}
+
+const supabaseUrl = (process.env.SUPABASE_URL || '').trim().replace(/\/$/, '');
+const supabaseKey = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+const supabaseBucket = (process.env.SUPABASE_STORAGE_BUCKET || '').trim();
+const supabaseParts = [supabaseUrl, supabaseKey, supabaseBucket].filter(Boolean).length;
+if (isProd && supabaseParts > 0 && supabaseParts < 3) {
+  throw new Error('Incomplete Supabase Storage configuration: set SUPABASE_URL, SUPABASE_SECRET_KEY, and SUPABASE_STORAGE_BUCKET together.');
+}
+if (isProd && supabaseUrl && !supabaseUrl.startsWith('https://')) {
+  throw new Error('SUPABASE_URL must use https:// in production.');
+}
+
+const sslCa = readSslCa();
+
 module.exports = {
   isProd,
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -33,7 +63,7 @@ module.exports = {
     password: process.env.PGPASSWORD || '',
     ssl: process.env.PGSSL === 'true' ? {
       rejectUnauthorized: true,
-      ...(process.env.PGSSL_CA_FILE ? { ca: require('node:fs').readFileSync(process.env.PGSSL_CA_FILE, 'utf8') } : {}),
+      ...(sslCa ? { ca: sslCa } : {}),
     } : false,
   },
   jwt: {
@@ -41,12 +71,21 @@ module.exports = {
     expiresIn: process.env.JWT_EXPIRES_IN || '8h',
   },
   cookieName: 'naicgo_session',
-  clientOrigin: (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',').map((s) => s.trim()),
+  clientOrigin: (process.env.CLIENT_ORIGIN || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173')
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
   availabilityFreshMinutes: parseInt(process.env.AVAILABILITY_FRESH_MINUTES || '120', 10),
   upload: {
     dir: path.resolve(__dirname, '../..', process.env.UPLOAD_DIR || 'storage/evidence'),
     maxBytes: parseFloat(process.env.UPLOAD_MAX_MB || '5') * 1024 * 1024,
     maxFiles: parseInt(process.env.UPLOAD_MAX_FILES || '3', 10),
+  },
+  supabaseStorage: {
+    url: supabaseUrl,
+    key: supabaseKey,
+    bucket: supabaseBucket,
+    enabled: supabaseParts === 3,
   },
   requireEmailVerification: process.env.REQUIRE_EMAIL_VERIFICATION === 'true',
   routing: {
@@ -62,5 +101,5 @@ module.exports = {
     password: process.env.SMTP_PASSWORD || '',
     from: process.env.MAIL_FROM || 'NaicGo <no-reply@naicgo.local>',
   },
-  trustProxy: process.env.TRUST_PROXY === 'true',
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
 };

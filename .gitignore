@@ -78,3 +78,5 @@ docs/route-finder-qa/
 /NAICGO_*AUDIT*.md
 
 # SQL schemas, migrations and reviewed seed data remain versioned.
+server/.env.example
+.gitignore
