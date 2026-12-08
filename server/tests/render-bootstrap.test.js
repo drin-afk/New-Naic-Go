@@ -4,16 +4,29 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { bootstrap } = require('../src/scripts/renderBootstrap');
+const { bootstrap, seedPublicTransportData, defaultSeedFile } = require('../src/scripts/renderBootstrap');
 const { PASSWORD_MESSAGE } = require('../src/shared/validation/password');
 
-function createMockConnection({ tables = [], existingAdmins = [] } = {}) {
+function createMockConnection({ tables = [], existingAdmins = [], terminalCount = 0 } = {}) {
   const queries = [];
+  const txEvents = [];
   let initCalled = 0;
   const connection = {
+    async beginTransaction() {
+      txEvents.push('BEGIN');
+    },
+    async commit() {
+      txEvents.push('COMMIT');
+    },
+    async rollback() {
+      txEvents.push('ROLLBACK');
+    },
     async query(sql, params = []) {
       queries.push({ sql, params });
-      if (sql.includes('information_schema.tables')) return [tables];
+      if (sql.includes('information_schema.tables') && sql.includes('is_identity')) return [[]];
+      if (sql.includes('information_schema.tables') && sql.includes('BASE TABLE')) return [tables];
+      if (sql.includes('information_schema.columns')) return [[]];
+      if (sql.includes('COUNT(*)::int AS cnt FROM terminals')) return [[{ cnt: terminalCount }]];
       if (sql.includes("role = 'admin'")) return [existingAdmins];
       if (sql.startsWith('INSERT INTO users')) return [{ insertId: 101, affectedRows: 1, rows: [{ id: 101 }] }];
       if (sql.startsWith('INSERT INTO audit_logs')) return [{ insertId: 1, affectedRows: 1, rows: [{ id: 1 }] }];
@@ -23,20 +36,21 @@ function createMockConnection({ tables = [], existingAdmins = [] } = {}) {
   const initFn = async () => {
     initCalled += 1;
   };
-  return { connection, initFn, queries, getInitCount: () => initCalled };
+  return { connection, initFn, queries, txEvents, getInitCount: () => initCalled };
 }
 
 test('renderBootstrap initializes empty DB and creates initial admin when password is provided', async () => {
   const { connection, initFn, queries, getInitCount } = createMockConnection({ tables: [], existingAdmins: [] });
   const result = await bootstrap(connection, {
     initFn,
+    seedFile: null,
     username: 'admin',
     email: 'Admin@NaicGo.Local',
     fullName: 'NaicGo Admin',
     password: 'StrongPassword1',
   });
 
-  assert.deepEqual(result, { schemaInitialized: true, adminCreated: true });
+  assert.deepEqual(result, { schemaInitialized: true, transportSeeded: false, adminCreated: true });
   assert.equal(getInitCount(), 1);
   const userInsert = queries.find((q) => q.sql.startsWith('INSERT INTO users'));
   assert.ok(userInsert);
@@ -50,6 +64,7 @@ test('renderBootstrap is idempotent when tables and admin already exist', async 
   const { connection, initFn, queries, getInitCount } = createMockConnection({
     tables: [{ TABLE_NAME: 'users' }],
     existingAdmins: [{ id: 1 }],
+    terminalCount: 16,
   });
 
   const result = await bootstrap(connection, {
@@ -57,7 +72,7 @@ test('renderBootstrap is idempotent when tables and admin already exist', async 
     password: 'StrongPassword1',
   });
 
-  assert.deepEqual(result, { schemaInitialized: false, adminCreated: false });
+  assert.deepEqual(result, { schemaInitialized: false, transportSeeded: false, adminCreated: false });
   assert.equal(getInitCount(), 0);
   assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO users')), false);
 });
@@ -69,9 +84,37 @@ test('renderBootstrap rejects weak admin password with policy message', async ()
   });
 
   await assert.rejects(
-    () => bootstrap(connection, { initFn, password: 'weak' }),
+    () => bootstrap(connection, { initFn, seedFile: null, password: 'weak' }),
     { message: PASSWORD_MESSAGE }
   );
+});
+
+test('seedPublicTransportData loads public-transport-seed.json when terminals table is empty', async () => {
+  const { connection, queries, txEvents } = createMockConnection({ terminalCount: 0 });
+  const result = await seedPublicTransportData(connection, defaultSeedFile);
+
+  assert.equal(result.seeded, true);
+  assert.equal(result.counts.terminals, 16);
+  assert.equal(result.counts.routes, 9);
+  assert.equal(result.counts.route_stops, 41);
+  assert.equal(result.counts.route_paths, 9);
+  assert.equal(result.counts.fares, 8);
+  assert.equal(result.counts.fare_rules, 10);
+  assert.equal(result.counts.transport_operators, 6);
+  assert.equal(result.counts.road_obstruction_reports, 1);
+  assert.equal(result.counts.users, undefined);
+  assert.deepEqual(txEvents, ['BEGIN', 'COMMIT']);
+  assert.ok(queries.some((q) => q.sql === 'SET CONSTRAINTS ALL DEFERRED'));
+  assert.equal(queries.some((q) => q.sql.includes('INSERT INTO "users"')), false);
+});
+
+test('seedPublicTransportData skips seeding when terminals already exist', async () => {
+  const { connection, queries, txEvents } = createMockConnection({ terminalCount: 5 });
+  const result = await seedPublicTransportData(connection, defaultSeedFile);
+
+  assert.deepEqual(result, { seeded: false, counts: {} });
+  assert.deepEqual(txEvents, []);
+  assert.equal(queries.some((q) => q.sql.startsWith('INSERT INTO')), false);
 });
 
 test('production app serves client/dist SPA with CSP and uses RENDER_EXTERNAL_URL fallback', () => {

@@ -1,12 +1,67 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const bcrypt = require('bcrypt');
 const { initialize } = require('./initPostgres');
-const { tableSql } = require('../shared/utils/postgres-metadata');
+const { quoteIdentifier, syncSequences, tableSql } = require('../shared/utils/postgres-metadata');
 const { strongPassword, PASSWORD_MESSAGE } = require('../shared/validation/password');
+
+const defaultSeedFile = path.resolve(__dirname, '../../../database/public-transport-seed.json');
+
+/**
+ * Idempotently load public transportation data when `terminals` is empty.
+ * Leaves existing user/operational records untouched on subsequent restarts.
+ */
+async function seedPublicTransportData(connection, seedFile = defaultSeedFile) {
+  if (!seedFile || !fs.existsSync(seedFile)) {
+    return { seeded: false, counts: {} };
+  }
+
+  const [countRows] = await connection.query('SELECT COUNT(*)::int AS cnt FROM terminals');
+  const existingCount = Number(countRows[0]?.cnt || 0);
+  if (existingCount > 0) {
+    console.log(`Public transportation data already present (${existingCount} terminals); skipping seed.`);
+    return { seeded: false, counts: {} };
+  }
+
+  const seed = JSON.parse(fs.readFileSync(seedFile, 'utf8'));
+  const counts = {};
+
+  await connection.beginTransaction();
+  try {
+    await connection.query('SET CONSTRAINTS ALL DEFERRED');
+    for (const table of seed.tables || []) {
+      const { name, columns, rows } = table;
+      if (!rows || rows.length === 0) continue;
+
+      const tableSqlName = quoteIdentifier(name);
+      const colList = columns.map(quoteIdentifier).join(', ');
+      const placeholders = columns.map(() => '?').join(', ');
+      const insertSql = `INSERT INTO ${tableSqlName} (${colList}) VALUES (${placeholders}) ON CONFLICT DO NOTHING`;
+
+      for (const row of rows) {
+        await connection.query(insertSql, row);
+      }
+      counts[name] = rows.length;
+    }
+
+    await syncSequences((sql, params) => connection.query(sql, params).then(([r]) => r));
+    await connection.commit();
+  } catch (err) {
+    await connection.rollback();
+    throw err;
+  }
+
+  console.log(
+    `Public transportation data seeded: ${counts.terminals || 0} terminals, ${counts.routes || 0} routes, ${counts.fares || 0} fares.`
+  );
+  return { seeded: true, counts };
+}
 
 /**
  * Idempotent Render startup bootstrap:
  * 1. Initializes the 38-table PostgreSQL schema if the target database is empty.
- * 2. Creates the initial administrator account if none exists and ADMIN_BOOTSTRAP_PASSWORD is set.
+ * 2. Seeds public transportation data if `terminals` is empty.
+ * 3. Creates the initial administrator account if none exists and ADMIN_BOOTSTRAP_PASSWORD is set.
  */
 async function bootstrap(connection, options = {}) {
   const initFn = options.initFn || initialize;
@@ -21,15 +76,18 @@ async function bootstrap(connection, options = {}) {
     console.log(`Database schema already initialized (${tables.length} tables).`);
   }
 
+  const seedFile = options.seedFile === undefined ? defaultSeedFile : options.seedFile;
+  const seedResult = await seedPublicTransportData(connection, seedFile);
+
   const password = options.password ?? process.env.ADMIN_BOOTSTRAP_PASSWORD;
   if (!password) {
-    return { schemaInitialized, adminCreated: false };
+    return { schemaInitialized, transportSeeded: seedResult.seeded, adminCreated: false };
   }
 
   const [existingAdmins] = await connection.query("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
   if (existingAdmins.length > 0) {
     console.log('Administrator account already exists; skipping bootstrap.');
-    return { schemaInitialized, adminCreated: false };
+    return { schemaInitialized, transportSeeded: seedResult.seeded, adminCreated: false };
   }
 
   const username = String(options.username ?? process.env.ADMIN_BOOTSTRAP_USERNAME ?? 'admin').trim();
@@ -61,10 +119,10 @@ async function bootstrap(connection, options = {}) {
     [adminId, adminId, JSON.stringify({ via: 'render-bootstrap' })]
   );
   console.log(`Administrator "${username}" created.`);
-  return { schemaInitialized, adminCreated: true };
+  return { schemaInitialized, transportSeeded: seedResult.seeded, adminCreated: true };
 }
 
-module.exports = { bootstrap };
+module.exports = { bootstrap, seedPublicTransportData, defaultSeedFile };
 
 if (require.main === module) {
   const { createConnection } = require('../config/postgres');
