@@ -1,6 +1,7 @@
 const { query } = require('../../config/db');
 const { ApiError, asyncHandler, ok, paginate, pageMeta, likeTerm } = require('../../shared/utils/http');
 const routeService = require('../routes/route.service');
+const busMonitor = require('../vehicles/bus-monitor.service');
 const availability = require('../vehicles/availability.service');
 const env = require('../../config/env');
 const { publicTerminalSql } = require('./terminal-policy');
@@ -54,8 +55,9 @@ exports.listTerminals = asyncHandler(async (req, res) => {
     req.query.map === '1' ? params : [...params, pageSize, offset]
   );
   const ids = rows.map((t) => t.id);
-  const [{ routes:routeRows,publishedFares }, associations] = await Promise.all([terminalConnections(ids), publicOperators(ids, { todaOnly: true })]);
+  const [{ routes:routeRows,publishedFares }, associations, summaries, buses] = await Promise.all([terminalConnections(ids), publicOperators(ids, { todaOnly: true }), availability.byTerminals(ids), busMonitor.byTerminals(rows.filter(t=>t.vehicle_types?.includes('bus')).map(t=>t.id))]);
   ok(res, rows.map((t) => ({ ...t, is_demo: Boolean(t.is_demo), vehicle_types: t.vehicle_types ? t.vehicle_types.split(',') : [],
+    availability:summaries.get(t.id), bus_monitor:t.vehicle_types?.includes('bus')?buses.get(t.id):null,
     associations: associations.filter((association) => association.terminal_id === t.id).map(({ name, acronym, source_url }) => ({ name, acronym, source_url })),
     documented_routes: routeRows.filter((route) => route.terminal_id === t.id).map(({ terminal_id, ...route }) => route),
     published_fares:publishedFares.filter((fare) => fare.terminal_id === t.id),
@@ -92,6 +94,7 @@ exports.getTerminal = asyncHandler(async (req, res) => {
     routes: routes.map((r) => ({ ...r, availability: avail.get(r.id) })),
     destinations,
     availability: await availability.byTerminal(t.id),
+    bus_monitor:types.some(v=>v.code==='bus')?(await busMonitor.byTerminals([t.id])).get(t.id):null,
     obstructions,
   });
 });

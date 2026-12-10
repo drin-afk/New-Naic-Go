@@ -44,21 +44,18 @@ export function fareText(f) {
   return `${peso(f.amount_min)} – ${peso(f.amount_max)}`;
 }
 
-/** MySQL returns "YYYY-MM-DD HH:MM:SS" (local time). Parse without UTC shifting. */
+/** Legacy PostgreSQL timestamps are Asia/Manila wall time; new operations use ISO instants. */
 export function parseDate(s) {
   if (!s) return null;
   if (s instanceof Date) return s;
-  const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/);
-  if (!m) return new Date(s);
-  return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+  const value=String(s).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return new Date(value+'T00:00:00+08:00');
+  return new Date(/[zZ]$|[+-]\d{2}:?\d{2}$/.test(value)?value:value.replace(' ','T')+'+08:00');
 }
-
-export function formatDate(s, withTime = false) {
-  const d = parseDate(s);
-  if (!d || Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString('en-PH', withTime
-    ? { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
-    : { year: 'numeric', month: 'short', day: 'numeric' });
+export function formatDate(s,withTime=false) {
+  const d=parseDate(s);
+  if(!d || Number.isNaN(d.getTime()))return '—';
+  return d.toLocaleString('en-PH',{timeZone:'Asia/Manila',year:'numeric',month:'short',day:'numeric',...(withTime?{hour:'numeric',minute:'2-digit'}:{})});
 }
 
 export function timeAgo(s) {
@@ -78,7 +75,7 @@ export const minutesLabel = (m) => (m == null ? '—' : m < 60 ? `${m} min` : `$
 
 export const titleCase = (s) => String(s || '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
-export const todayISO = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const todayISO = (value = new Date()) => {
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(value).map(part=>[part.type,part.value]));
+  return parts.year+'-'+parts.month+'-'+parts.day;
 };

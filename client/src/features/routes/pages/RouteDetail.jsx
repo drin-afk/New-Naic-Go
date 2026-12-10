@@ -1,3 +1,4 @@
+import {BusMonitor} from '@/features/vehicles/components/BusMonitor';
 import { useJourneyDirections } from '../hooks/useJourneyDirections';
 import OfficialFareQuote from '@/features/fares/OfficialFareQuote';
 import { Link, useParams } from 'react-router-dom';
@@ -152,7 +153,7 @@ export default function RouteDetail() {
           <section className="card p-5" aria-labelledby="avail-h">
             <h2 id="avail-h" className="text-lg">Vehicle availability</h2>
             <p className="mb-3 text-xs text-muted">Driver-reported status. Not real-time GPS tracking and not a guarantee that a vehicle is at the terminal.</p>
-            <AvailabilitySummary availability={r.availability} />
+            {r.vehicle_type!=='bus' && <AvailabilitySummary availability={r.availability} />}{r.bus_monitors?.map(m=><div key={m.terminal_id}><p className="mt-2 text-xs font-semibold">{m.terminal_name}</p><BusMonitor monitor={m}/></div>)}
             {r.availability?.vehicles?.length > 0 && (
               <ul className="mt-3 divide-y divide-black/5 text-sm">
                 {r.availability.vehicles.map((v) => (

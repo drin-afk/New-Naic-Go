@@ -1,3 +1,4 @@
+import {TerminalAvailability} from '@/features/vehicles/components/TerminalAvailability';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Building2, LayoutGrid, Map as MapIcon, Search } from 'lucide-react';
@@ -70,6 +71,7 @@ export default function Terminals() {
                 {t.destinations?.length > 0 && <p className="mt-2 text-xs text-muted">Documented destinations: {t.destinations.slice(0,3).join(' · ')}</p>}
                 {t.published_fares?.length>0 && <p className="mt-2 text-sm font-semibold text-maroon">{t.published_fares.map(f=>f.label).join(' · ')}</p>}
                 <div className="mt-3 flex flex-wrap gap-1.5">{t.vehicle_types.map((v) => <VehicleTypeChip key={v} type={v} />)}</div>
+                <TerminalAvailability terminal={t} transportType={sp.get('type')}/>
                 <div className="mt-auto flex items-center justify-between pt-4 text-xs text-muted">
                   <span className="font-semibold text-maroon">{t.route_count} route{t.route_count === 1 ? '' : 's'}</span>
                   <span>{`Updated ${formatDate(t.updated_at)}`}</span>

@@ -1,3 +1,4 @@
+import {BusMonitor} from '@/features/vehicles/components/BusMonitor';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { VehicleTypeChip } from '@/shared/components/ui/VehicleTypeChip';
@@ -22,7 +23,7 @@ export function JourneyCard({ journey, selected, onSelect }) {
             <p className="mt-1 text-xs text-muted">Board at {ride.match.boarding}{ride.distance_km != null ? ` · ${Number(ride.distance_km).toFixed(1)} km`:''}{ride.path?.duration_seconds != null ? ` · ${Math.ceil(ride.path.duration_seconds/60)} min driving estimate`:''}{ride.reverse?' · Return direction':''}</p>
             {ride.requires_transfer && <p className="mt-1 text-xs text-muted">This registered service includes a transfer. {ride.transfer_notes || 'Confirm the interchange and each fare with the operator.'}</p>}
             {ride.match.partial && <p className="mt-1 text-xs text-muted">Fare for this portion requires confirmation; no fare was inferred from the full route.</p>}
-            <AvailabilitySummary availability={ride.availability} compact/>
+            {ride.vehicle_type!=='bus' && <AvailabilitySummary availability={ride.availability} compact/>}{ride.bus_monitors?.map(m=><div key={m.terminal_id}><p className="mt-2 text-xs font-semibold">{m.terminal_name}</p><BusMonitor monitor={m} compact/></div>)}
             {ride.obstructions?.map(o=><p key={o.id} className="mt-1 text-xs text-red-700">Road notice: {o.title}</p>)}
             <Link to={`/routes/${ride.id}`} className="link mt-1 inline-block">View Route</Link>
           </> : <><p className="font-semibold">Walk: {s.from.name} → {s.to.name}</p><p className="text-xs text-muted">About {Math.round(s.proximity_km*1000)} m apart (proximity). Walking directions appear on the map when available.</p></>}

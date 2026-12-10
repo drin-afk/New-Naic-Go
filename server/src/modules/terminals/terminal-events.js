@@ -3,7 +3,7 @@ const events = new EventEmitter();
 events.setMaxListeners(0);
 function notifyTerminalChange() { events.emit('changed'); }
 function terminalMutationEvents(req,res,next) {
-  if (!['GET','HEAD','OPTIONS'].includes(req.method) && (/^\/api\/admin\/(terminals|routes|fares|operators|obstructions|transportation-types|vehicles|assignments|users|drivers)(\/|$)/.test(req.path) || req.path === '/api/driver/availability') && !['/api/admin/fares/preview','/api/admin/routes/road-preview'].includes(req.path)) {
+  if (!['GET','HEAD','OPTIONS'].includes(req.method) && (/^\/api\/admin\/(terminals|routes|fares|operators|obstructions|transportation-types|vehicles|assignments|users|drivers)(\/|$)/.test(req.path) || req.path === '/api/driver/availability' || /^\/api\/(operations|admin\/operations)(\/|$)/.test(req.path)) && !['/api/admin/fares/preview','/api/admin/routes/road-preview'].includes(req.path)) {
     res.once('finish',() => { if (res.statusCode < 400) notifyTerminalChange(); });
   }
   next();

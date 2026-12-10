@@ -36,6 +36,7 @@ jobs:
       - run: npm ci --prefix client
       - name: Initialize empty reference schema
         run: node server/scripts/init-ci-schema.js
+      - run: npm run check:no-python --prefix server
       - run: npm run lint --prefix server
       - run: npm test --prefix server
       - run: npm run verify:build --prefix client

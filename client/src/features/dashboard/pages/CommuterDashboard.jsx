@@ -1,3 +1,4 @@
+import {TerminalWatch} from '@/features/vehicles/components/TerminalWatch';
 import { Link } from 'react-router-dom';
 import { ArrowRight, FileWarning, Flag, FolderOpen } from 'lucide-react';
 import { useApi } from '@/shared/hooks/useApi';
@@ -24,6 +25,7 @@ export default function CommuterDashboard() {
         actions={<Link to="/commuter/reports/new" className="btn-primary"><Flag className="h-4 w-4" /> Report a Driver</Link>} />
       <div className="mb-6"><EmailVerificationNotice /></div>
       <section className="card mb-6 border-t-4 border-t-maroon p-5"><p className="eyebrow mb-2">Your next trip</p><h2 className="mb-4 text-xl">Find a route</h2><RouteSearchForm compact /></section>
+      <TerminalWatch/>
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <StatCard label="Total reports" value={s?.total} icon={FileWarning} to="/commuter/reports" />
         <StatCard label="Open reports" value={s?.open} icon={FolderOpen} tone="amber" to="/commuter/reports?status=under_review" />

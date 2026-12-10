@@ -210,6 +210,11 @@
     "handler": "updateVehicle"
   },
   {
+    "method": "POST",
+    "path": "/driver/availability/heartbeat",
+    "handler": "heartbeat"
+  },
+  {
     "method": "GET",
     "path": "/driver/availability",
     "handler": "availabilityHistory"
@@ -233,6 +238,41 @@
     "method": "GET",
     "path": "/driver/options",
     "handler": "options"
+  },
+  {
+    "method": "GET",
+    "path": "/operations/context",
+    "handler": "context"
+  },
+  {
+    "method": "POST",
+    "path": "/operations/buses",
+    "handler": "updateBus"
+  },
+  {
+    "method": "POST",
+    "path": "/operations/schedules",
+    "handler": "saveSchedule"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/operations",
+    "handler": "monitor"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/operations/history",
+    "handler": "history"
+  },
+  {
+    "method": "PUT",
+    "path": "/admin/operations/personnel",
+    "handler": "permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/admin/operations/settings/:id",
+    "handler": "settings"
   },
   {
     "method": "GET",

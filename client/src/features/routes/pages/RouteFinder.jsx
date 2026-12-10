@@ -33,7 +33,7 @@ export default function RouteFinder() {
     const markers=parts.flatMap(p=>p.markers);
     for(const [side,kind] of [['from','origin'],['to','destination']]) {
       const p=data?.resolved?.[side];
-      if(p?.latitude!=null && p?.longitude!=null)markers.push({lat:p.latitude,lng:p.longitude,title:p.name,kind,subtitle:kind==='origin'?'Selected starting point':'Selected destination'});
+      if(p?.latitude!=null && p?.longitude!=null)markers.push({id:`selected-${side}`,terminalId:p.terminal_id,lat:p.latitude,lng:p.longitude,title:p.name,kind,subtitle:kind==='origin'?'Selected starting point':'Selected destination'});
     }
     return {markers,path:[],roadSegments:directions.data?.roadSegments || parts.flatMap(p=>p.roadSegments)};
   },[selected,data,directions.data]);

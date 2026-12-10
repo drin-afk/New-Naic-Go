@@ -1,7 +1,7 @@
+import {TerminalAvailability} from '@/features/vehicles/components/TerminalAvailability';
 import { Link, useParams } from 'react-router-dom';
 import { Clock, MapPin, Navigation } from 'lucide-react';
 import { useApi } from '@/shared/hooks/useApi';
-import { AvailabilitySummary } from '@/features/vehicles/components/AvailabilitySummary';
 import { ObstructionNotice } from '@/features/advisories/components/ObstructionNotice';
 import { ReportDriverButton } from '@/features/complaints/components/ReportDriverButton';
 import { RouteCard } from '@/features/routes/components/RouteCard';
@@ -80,13 +80,13 @@ export default function TerminalDetail() {
           <section className="card p-5">
             <h2 className="text-lg">Reported vehicle availability</h2>
             <p className="mb-3 text-xs text-muted">Driver-reported, not GPS tracking.</p>
-            <AvailabilitySummary availability={t.availability} />
+            <TerminalAvailability terminal={t} />
             {t.availability.vehicles.length > 0 && (
               <ul className="mt-3 divide-y divide-black/5 text-sm">
                 {t.availability.vehicles.map((v) => (
                   <li key={v.vehicle_id} className="flex items-center justify-between gap-2 py-2">
                     <span className="font-semibold">{v.vehicle_identifier}</span>
-                    <span className="flex items-center gap-2"><AvailabilityBadge status={v.status} fresh={v.is_fresh} /><span className="text-xs text-muted">{timeAgo(v.reported_at)}</span></span>
+                    <span className="flex items-center gap-2"><AvailabilityBadge status={v.status==='available' && v.counted_available===false?'unavailable':v.status} fresh={v.is_fresh} /><span className="text-xs text-muted">{timeAgo(v.reported_at)}</span></span>
                   </li>
                 ))}
               </ul>

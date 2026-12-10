@@ -1,3 +1,4 @@
+import {BusMonitor} from '@/features/vehicles/components/BusMonitor';
 import { AvailabilitySummary } from '@/features/vehicles/components/AvailabilitySummary';
 
 import { Link } from 'react-router-dom';
@@ -55,7 +56,7 @@ export function RouteCard({ route, selected = false, onSelect, showStops = false
           <p className="text-xs text-muted">
             {r.path?.duration_seconds!=null && !r.path.needs_recalculation ? `${Math.ceil(r.path.duration_seconds/60)} min driving estimate · ` : ''}{r.stops?.length ? `${r.stops.length} documented stops` : 'No stops documented'}{r.distance_km ? ` · ${r.distance_km} km` : ''} · Updated {formatDate(r.last_updated)}
           </p>
-          <AvailabilitySummary availability={r.availability} compact />
+          {r.vehicle_type!=='bus' && <AvailabilitySummary availability={r.availability} compact />}{r.bus_monitors?.map(m=><div key={m.terminal_id}><p className="mt-2 text-xs font-semibold">{m.terminal_name}</p><BusMonitor monitor={m} compact/></div>)}
         </div>
         <div className="flex flex-wrap gap-2">
           {onSelect && <button type="button" className={selected ? 'btn-primary btn-sm' : 'btn-secondary btn-sm'} onClick={onSelect} aria-pressed={selected} aria-label={`Show ${r.code} on map`}>{selected ? 'On map' : 'Show on map'}</button>}

@@ -1,3 +1,4 @@
+import {TerminalAvailability} from '@/features/vehicles/components/TerminalAvailability';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Building2, MapPin, Route, Search, Shuffle, Wallet } from 'lucide-react';
@@ -17,7 +18,7 @@ import { PASSENGER_CATEGORIES, VEHICLE_TYPES, fareText, formatDate } from '@/sha
 
 const PUBLIC_MAP = { map: '1', sort: 'name' };
 
-function TerminalCard({ terminal, onLocate }) {
+function TerminalCard({ terminal, onLocate,transportType }) {
   return (
     <article className="card flex flex-col p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -40,6 +41,7 @@ function TerminalCard({ terminal, onLocate }) {
           ? `${association.name} (${association.acronym})` : association.name).join(' · ')}
       </p>}
       {terminal.operating_hours && <p className="mt-2 text-sm text-muted">{terminal.operating_hours}</p>}
+      <TerminalAvailability terminal={terminal} transportType={transportType}/>
       <div className="mt-auto flex flex-wrap gap-2 pt-5">
         <button type="button" className="btn-secondary btn-sm" onClick={() => onLocate(terminal.id)} disabled={terminal.latitude == null || terminal.longitude == null}>
           <MapPin className="h-4 w-4" aria-hidden /> View on Map
@@ -151,7 +153,7 @@ export default function Landing() {
           visibleTerminals.length === 0 ? <EmptyState icon={Building2} title={publicTerminals.length ? 'No published terminals for this type' : 'No terminals published yet'}>
             {publicTerminals.length ? 'Choose another transportation type on the map.' : 'Locations appear here after they are approved for public display.'}
           </EmptyState> : <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {visibleTerminals.map((terminal) => <TerminalCard key={terminal.id} terminal={terminal} onLocate={viewPin} />)}
+            {visibleTerminals.map((terminal) => <TerminalCard key={terminal.id} terminal={terminal} transportType={transport} onLocate={viewPin} />)}
           </div>}
       </section>
 

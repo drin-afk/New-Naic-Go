@@ -99,7 +99,7 @@ function errorHandler(err, req, res, next) {
   if (err.code === '23503') {
     return res.status(409).json({ success: false, message: 'This record is in use by other records. Archive or deactivate it instead.' });
   }
-  if (['ECONNREFUSED','ECONNRESET','ETIMEDOUT','28P01','28000','3D000','57P01','53300','08006'].includes(err.code)) {
+  if (['ECONNREFUSED','ECONNRESET','ETIMEDOUT','28P01','28000','3D000','57P01','53300','08006'].includes(err.code) || /^(?:timeout exceeded when trying to connect|Connection terminated due to connection timeout|Connection terminated unexpectedly)/.test(err.message || '')) {
     console.error('[db]', err.code);
     return res.status(503).json({ success: false, message: 'The database is unavailable. Please make sure PostgreSQL is running.' });
   }

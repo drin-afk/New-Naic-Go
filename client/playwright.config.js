@@ -15,8 +15,8 @@ export default defineConfig({
   reporter:[['list'],['json',{outputFile:process.env.NAICGO_E2E_REPORT || '../docs/remediation/evidence/browser-results.json'}]],
   use:{baseURL:uiOrigin,headless:true,trace:'retain-on-failure',screenshot:'only-on-failure'},
   webServer:[
-    {command:`${node} ../server/scripts/e2e-server.js`,url:apiOrigin+'/api/health',reuseExistingServer:false,timeout:60000},
-    {command:`${node} node_modules/vite/bin/vite.js preview --port ${uiPort}`,url:uiOrigin,env:{E2E_API_ORIGIN:apiOrigin},reuseExistingServer:false},
+    {command:`${node} ../server/scripts/e2e-server.js`,url:apiOrigin+'/api/health',reuseExistingServer:false,timeout:180000},
+    {command:`${node} node_modules/vite/bin/vite.js preview --port ${uiPort}`,url:uiOrigin,timeout:180000,env:{E2E_API_ORIGIN:apiOrigin},reuseExistingServer:false},
   ],
   projects:[
     {name:'chromium',use:{browserName:'chromium',...(process.platform==='win32'?{channel:'msedge'}:{})}},

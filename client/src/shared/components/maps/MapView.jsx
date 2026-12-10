@@ -1,3 +1,5 @@
+import {createRoot} from 'react-dom/client';
+import {TerminalPopup} from '@/features/vehicles/components/TerminalPopup';
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -15,9 +17,10 @@ function infoNode(m) {
   header.append(badge);
  }
  root.append(header);
- for(const text of [m.address || m.barangay,m.landmark && 'Near '+m.landmark,m.destinations?.length && 'Destinations: '+m.destinations.slice(0,3).join(', '),m.fareText,m.operatingHours,m.kind!=='terminal' && m.subtitle].filter(Boolean)) {
+ for(const text of [m.address || m.barangay,m.landmark && 'Near '+m.landmark,!m.routes?.length && m.destinations?.length && 'Destinations: '+m.destinations.slice(0,3).join(', '),!m.routes?.length && m.fareText,m.operatingHours,m.kind!=='terminal' && m.subtitle].filter(Boolean)) {
   const row=document.createElement('p');row.textContent=text;row.style.cssText='margin:4px 0;font-size:12px;color:#4b5563';root.append(row);
  }
+ if(m.kind==='terminal' || m.terminalId || /^\/terminals\/[1-9]\d*$/.test(m.href || '')){const live=document.createElement('div');live.dataset.liveAvailability='true';root.append(live);}
  if(m.href){const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:10px';
   const details=document.createElement('a');details.href=m.href;details.textContent='View Details';
   details.style.cssText='display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 10px;background:#ffffff;color:#800020;border:1.5px solid #800020;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none';
@@ -30,7 +33,7 @@ function infoNode(m) {
 // Compatibility props such as cluster/leafletOnly are deliberately ignored.
 // Each terminal vehicle remains an individual marker at every zoom level.
 export default function MapView({markers=[],path=[],roadSegments=[],height=380,zoom=14,className='',showLegend=true,focusMarker=null,emptyMessage}) {
- const el=useRef(null),map=useRef(null),layers=useRef(null),pins=useRef([]),viewBounds=useRef([]);
+ const el=useRef(null),map=useRef(null),layers=useRef(null),pins=useRef([]),viewBounds=useRef([]),geometryKey=useRef(null);
  const key=JSON.stringify([markers,path,roadSegments,zoom]);
  useEffect(()=>{
   const m=L.map(el.current,{maxZoom:19,scrollWheelZoom:false,zoomAnimation:false,markerZoomAnimation:false}).setView(NAIC_CENTER,zoom);map.current=m;
@@ -47,6 +50,9 @@ export default function MapView({markers=[],path=[],roadSegments=[],height=380,z
  },[]);
  useEffect(()=>{
   const m=map.current,g=layers.current;if(!m || !g)return;
+  const opened=pins.current.find(p=>p.marker.isPopupOpen());
+  const nextGeometry=JSON.stringify([markers.map(p=>[p.id,p.lat,p.lng,p.vehicleTypes]),path,roadSegments,zoom]);
+  const geometryChanged=geometryKey.current!==nextGeometry;geometryKey.current=nextGeometry;
   g.clearLayers();pins.current=[];const bounds=[];
   for(const source of markers.filter(valid)) {
    const types=source.vehicleTypes?.length?source.vehicleTypes:[source.vehicleType];
@@ -57,7 +63,11 @@ export default function MapView({markers=[],path=[],roadSegments=[],height=380,z
     const icon=type?vehicleLeafletIcon(L,type):L.divIcon({className:'',html:'<span style="display:block;width:16px;height:16px;background:#64748b;border:3px solid white;border-radius:50%"></span>',iconSize:[16,16],iconAnchor:[8,8]});
     const marker=L.marker(original,{icon,title:`${data.title || 'Location'}${type?' · '+type:''}`,keyboard:true,riseOnHover:true,zIndexOffset:1000}).addTo(g);
     marker.getElement()?.setAttribute('aria-label',`${data.title || 'Location'}${type?' · '+type:''}`);
-    marker.bindPopup(()=>infoNode(data),{maxWidth:Math.max(140,Math.min(260,el.current.clientWidth-64)),minWidth:140,maxHeight:Math.max(110,el.current.clientHeight-100),autoPanPadding:[24,28],keepInView:true});
+    marker.bindPopup(infoNode(data),{maxWidth:Math.max(140,Math.min(260,el.current.clientWidth-64)),minWidth:140,maxHeight:Math.max(110,el.current.clientHeight-100),autoPanPadding:[24,28],keepInView:true});
+    let liveRoot,liveObserver,liveFrame;
+    marker.on('popupopen',event=>{const target=event.popup.getElement()?.querySelector('[data-live-availability]');if(target){liveRoot=createRoot(target);liveRoot.render(<TerminalPopup marker={data}/>);liveObserver=new ResizeObserver(()=>{cancelAnimationFrame(liveFrame);liveFrame=requestAnimationFrame(()=>{if(marker.isPopupOpen())event.popup.update();});});liveObserver.observe(target);}});
+    const closeLive=()=>{liveObserver?.disconnect();cancelAnimationFrame(liveFrame);liveRoot?.unmount();liveRoot=null;};
+    marker.on('popupclose',closeLive);marker.on('remove',closeLive);
     const label=document.createElement('span');label.textContent=data.title || '';marker.bindTooltip(label,{direction:'top',offset:[0,-40]});
     pins.current.push({marker,original,data});bounds.push(original);
    }
@@ -69,7 +79,7 @@ export default function MapView({markers=[],path=[],roadSegments=[],height=380,z
   // A supplied stop sequence is explicitly labelled; never called road directions.
   if(path.filter(valid).length>1){const points=path.filter(valid).map(ll);L.polyline(points,{color:'#800020',dashArray:'5 8',weight:3}).addTo(g);bounds.push(...points);}
   viewBounds.current=bounds;
-  if(el.current.clientWidth>0 && el.current.clientHeight>0){if(bounds.length>1)m.fitBounds(L.latLngBounds(bounds),{padding:[45,55],maxZoom:16,animate:false});else if(bounds[0])m.setView(bounds[0],zoom,{animate:false});}
+  if(geometryChanged && el.current.clientWidth>0 && el.current.clientHeight>0){if(bounds.length>1)m.fitBounds(L.latLngBounds(bounds),{padding:[45,55],maxZoom:16,animate:false});else if(bounds[0])m.setView(bounds[0],zoom,{animate:false});}
   const legs=L.layerGroup().addTo(m);
   const separate=()=>{
    legs.clearLayers();const placed=[];
@@ -80,6 +90,7 @@ export default function MapView({markers=[],path=[],roadSegments=[],height=380,z
    }
   };
   separate();m.on('zoomend',separate);
+  if(opened)pins.current.find(p=>p.data.id===opened.data.id && p.data.vehicleType===opened.data.vehicleType)?.marker.openPopup();
   return()=>{m.off('zoomend',separate);legs.remove();};
  },[key]);
  useEffect(()=>{if(!focusMarker)return;const item=pins.current.find(p=>String(p.data.id)===String(focusMarker.id));if(item){map.current.panTo(item.marker.getLatLng(),{animate:false});item.marker.openPopup();}},[focusMarker,key]);

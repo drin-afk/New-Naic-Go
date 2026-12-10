@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const {authenticate,requireActive} = require('../shared/middleware/auth');
+const {validate} = require('../shared/middleware/common');
+const controller = require('../modules/vehicles/operations.controller');
+const validators = require('../modules/vehicles/operations.validators');
+router.use(authenticate,requireActive);
+router.get('/context',controller.context);
+router.post('/buses',validators.bus,validate,controller.updateBus);
+router.post('/schedules',validators.schedule,validate,controller.saveSchedule);
+module.exports = router;

@@ -31,4 +31,10 @@ async function ping() {
   await pool.query('SELECT 1');
 }
 
-module.exports = { pool, query, transaction, ping };
+/** Open a small reusable reserve without starting a burst of PostgreSQL workers. */
+async function warmPool() {
+  const clients=[];
+  try { for(let i=0;i<5;i++)clients.push(await pool.getConnection()); }
+  finally { for(const client of clients)client.release(); }
+}
+module.exports = { pool, query, transaction, ping, warmPool };

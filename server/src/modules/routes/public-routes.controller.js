@@ -3,6 +3,12 @@ const { ApiError, asyncHandler, ok } = require('../../shared/utils/http');
 const routeService = require('./route.service');
 const availability = require('../vehicles/availability.service');
 
+async function routeBusMonitors(routes) {
+  const all=routes.flatMap(r=>[r,...(r.legs||[])]);
+  const terminals=[...new Map(all.filter(r=>r.vehicle_type==='bus').flatMap(r=>r.terminals||[]).map(t=>[t.id,t])).values()];
+  const monitors=await require('../vehicles/bus-monitor.service').byTerminals(terminals.map(t=>t.id));
+  return route=>route.vehicle_type==='bus'?(route.terminals||[]).map(t=>({terminal_id:t.id,terminal_name:t.name,...monitors.get(t.id),routes:(monitors.get(t.id)?.routes||[]).filter(r=>r.route_id===route.id)})):[];
+}
 const TYPES = ['tricycle', 'jeepney', 'bus'];
 
 function searchParams(values) {
@@ -36,7 +42,8 @@ exports.searchRoutes = asyncHandler(async (req, res) => {
   const data = await routeService.search(params);
   const ids = [...new Set([...data.results.map(r=>r.id),...data.connections.flatMap(c=>c.legs.map(l=>l.id))])];
   const obstructions = await routeService.activeObstructions(ids);
-  const attach = r => ({ ...r, obstructions: obstructions.filter(o=>o.affected_route_id===r.id) });
+  const busMonitors=await routeBusMonitors([...data.results,...data.connections.flatMap(c=>c.legs)]);
+  const attach = r => ({ ...r, ...(r.legs?{legs:r.legs.map(attach)}:{}),bus_monitors:busMonitors(r), obstructions: obstructions.filter(o=>o.affected_route_id===r.id) });
   data.results = data.results.map(attach);
   data.connections = data.connections.map(c=>({...c,legs:c.legs.map(attach)}));
   ok(res, data, { count: data.results.length, query: { from:params.from,to:params.to,type:params.type || null } });
@@ -67,6 +74,7 @@ exports.getRoute = asyncHandler(async (req, res) => {
   ok(res, {
     ...route,
     availability: avail.get(route.id),
+    bus_monitors:(await routeBusMonitors([route]))(route),
     obstructions,
     alternatives,
     fare_history: fareHistory.map((f) => ({ ...f, label: routeService.fareLabel(f), is_current: Boolean(f.is_current) })),

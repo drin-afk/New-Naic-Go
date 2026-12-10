@@ -1,3 +1,4 @@
+import {TerminalAvailability} from '@/features/vehicles/components/TerminalAvailability';
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
@@ -62,7 +63,7 @@ export default function TransportCategory() {
               <Link key={t.id} to={`/terminals/${t.id}`} className="card p-5 hover:shadow-lift">
                 <div className="flex items-start justify-between gap-2"><h2 className="text-base">{t.name}</h2></div>
                 <p className="mt-1 text-sm text-muted">{t.address}</p>
-                <p className="mt-3 text-xs font-semibold text-maroon">{t.route_count} routes</p>
+                <p className="mt-3 text-xs font-semibold text-maroon">{t.route_count} routes</p><TerminalAvailability terminal={t} transportType={type}/>
               </Link>
             ))}
           </div>
@@ -99,7 +100,7 @@ export default function TransportCategory() {
                   <td className="font-semibold">{v.vehicle_identifier}</td>
                   <td>{v.route_id ? <Link className="hover:text-brand" to={`/routes/${v.route_id}`}>{v.route_code}</Link> : '—'}</td>
                   <td>{v.terminal_name || '—'}</td>
-                  <td><AvailabilityBadge status={v.status} fresh={v.is_fresh} /></td>
+                  <td><AvailabilityBadge status={v.status==='available' && v.counted_available===false?'unavailable':v.status} fresh={v.is_fresh} /></td>
                   <td className="text-muted">{timeAgo(v.reported_at)}</td>
                 </tr>
               ))}

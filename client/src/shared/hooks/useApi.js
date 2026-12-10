@@ -18,13 +18,13 @@ export function useApi(url, params, { skip = false } = {}) {
     return () => { mounted.current = false; };
   }, []);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (options = {}) => {
     if (skip || !url) {
       setState((s) => ({ ...s, loading: false }));
       return;
     }
     const id = ++requestId.current; // ignore responses from older, superseded requests
-    setState((s) => ({ ...s, loading: true, error: null }));
+    setState((s) => ({ ...s, loading: options.background === true ? !s.data : true, error: null }));
     try {
       const res = await api.get(url, { params: JSON.parse(key) });
       if (mounted.current && id === requestId.current) {
@@ -46,10 +46,10 @@ export function useApi(url, params, { skip = false } = {}) {
       if (queued) return;
       queued = true;
       const previousRequest = requestId.current;
-      timer = setTimeout(() => { queued = false; if (mounted.current && requestId.current === previousRequest) load(); }, 80);
+      timer = setTimeout(() => { queued = false; if (mounted.current && requestId.current === previousRequest) load({background:true}); }, 80);
     };
     const unsubscribe = subscribeTerminalData(refresh);
-    // Refetch on returning from another app/device workflow; no timer polling.
+    // Refetch on returning from another app/device workflow; shared fallback snapshots cover expiry and interrupted event streams.
     const visible = () => { if (document.visibilityState === 'visible') refresh(); };
     document.addEventListener('visibilitychange', visible);
     return () => { clearTimeout(timer); unsubscribe(); document.removeEventListener('visibilitychange', visible); };

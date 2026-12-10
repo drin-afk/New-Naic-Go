@@ -17,6 +17,7 @@ router.get('/dashboard', driverDashboard.dashboard);
 router.get('/assignments', driverAssignments.assignments);
 router.get('/vehicles', driverVehicles.vehicles);
 router.patch('/vehicles/:id', v.driver.vehicleUpdate, validate, driverVehicles.updateVehicle);
+router.post('/availability/heartbeat', driverVehicles.heartbeat);
 router.get('/availability', driverVehicles.availabilityHistory);
 router.post('/availability', v.driver.availability, validate, driverVehicles.reportAvailability);
 router.get('/update-requests', driverUpdateRequests.listUpdateRequests);

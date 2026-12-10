@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const bcrypt = require('bcrypt');
 const { initialize } = require('./initPostgres');
+const { migrateTerminalOperations } = require('./migrateTerminalOperations');
 const { quoteIdentifier, syncSequences, tableSql } = require('../shared/utils/postgres-metadata');
 const { strongPassword, PASSWORD_MESSAGE } = require('../shared/validation/password');
 
@@ -59,9 +60,10 @@ async function seedPublicTransportData(connection, seedFile = defaultSeedFile) {
 
 /**
  * Idempotent Render startup bootstrap:
- * 1. Initializes the 38-table PostgreSQL schema if the target database is empty.
- * 2. Seeds public transportation data if `terminals` is empty.
- * 3. Creates the initial administrator account if none exists and ADMIN_BOOTSTRAP_PASSWORD is set.
+ * 1. Initializes the PostgreSQL schema if the target database is empty.
+ * 2. Applies additive terminal-operations upgrades to existing installations.
+ * 3. Seeds public transportation data if `terminals` is empty.
+ * 4. Creates the initial administrator account if none exists and ADMIN_BOOTSTRAP_PASSWORD is set.
  */
 async function bootstrap(connection, options = {}) {
   const initFn = options.initFn || initialize;
@@ -74,6 +76,18 @@ async function bootstrap(connection, options = {}) {
     console.log('PostgreSQL schema initialized with reference vehicle types.');
   } else {
     console.log(`Database schema already initialized (${tables.length} tables).`);
+  }
+
+  // Upgrade existing databases before the updated API accepts operational reads.
+  // Serialize concurrent boots; schema changes and their constraints are atomic.
+  await connection.beginTransaction();
+  try {
+    await connection.query("SELECT pg_advisory_xact_lock(hashtext('naicgo:terminal-operations'))");
+    await migrateTerminalOperations((sql, params) => connection.query(sql, params));
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
   }
 
   const seedFile = options.seedFile === undefined ? defaultSeedFile : options.seedFile;

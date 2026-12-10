@@ -23,6 +23,12 @@ const { authenticate, requireRole, requireActive } = require('../shared/middlewa
 
 const router = express.Router();
 router.use(authenticate, requireRole('admin'), requireActive);
+const operations = require('../modules/vehicles/operations.controller');
+const operationsValidators = require('../modules/vehicles/operations.validators');
+router.get('/operations',operations.monitor);
+router.get('/operations/history',operations.history);
+router.put('/operations/personnel',operationsValidators.permission,validate,operations.permission);
+router.put('/operations/settings/:id',operationsValidators.settings,validate,operations.settings);
 router.get('/dashboard', adminDashboard.dashboard);
 router.get('/options', adminOptions.options);
 const transportTypes = require('../modules/transport/admin-types.controller');

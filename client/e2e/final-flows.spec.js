@@ -53,9 +53,9 @@ test('driver create/edit, assignment create/end and driver reporting work throug
   await assignment.getByLabel('Approved driver',{exact:false}).fill('Synthetic browser driver updated (@e2e_created_driver)');await assignment.getByLabel('Vehicle',{exact:false}).fill('DEMO-TRI-002 (tricycle)');await assignment.getByLabel('Route (optional)',{exact:true}).fill('Town Proper – Coastal Barangay (Tricycle)');await assignment.getByLabel('Terminal (optional)',{exact:true}).fill('DEMO Terminal A – Town Proper');await assignment.getByRole('button',{name:'Save',exact:true}).click();await expect(assignment).toHaveCount(0);
   const driverContext=await browser.newContext({baseURL});try{
     expect((await driverContext.request.post('/api/auth/login',{data:{identifier:'e2e_created_driver',password:'SyntheticTest123!'}})).status()).toBe(200);
-    const driverPage=await driverContext.newPage();await ready(driverPage,'/driver/dashboard');await driverPage.getByRole('button',{name:'Available',exact:true}).first().click();await expect(driverPage.getByText('Available reported.')).toBeVisible();
+    const driverPage=await driverContext.newPage();await ready(driverPage,'/driver/dashboard');await driverPage.getByRole('button',{name:'Available at Terminal',exact:true}).first().click();await expect(driverPage.getByText('Available at Terminal saved.')).toBeVisible();
     const assignmentRow=page.getByRole('row').filter({hasText:'Synthetic browser driver updated'});await assignmentRow.getByRole('button',{name:'End',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'End assignment',exact:true}).click();await expect(page.getByRole('dialog')).toHaveCount(0);
-    await driverPage.reload();await expect(driverPage.getByRole('button',{name:'Available',exact:true})).toHaveCount(0);
+    await driverPage.reload();await expect(driverPage.getByRole('button',{name:'Available at Terminal',exact:true})).toHaveCount(0);
   }finally{await driverContext.close();}
 });
 test('advisory publish, edit and resolve preserve a clear administrative workflow',async({page,context})=>{

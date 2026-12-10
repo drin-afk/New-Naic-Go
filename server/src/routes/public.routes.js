@@ -12,6 +12,7 @@ const directions = require('../modules/terminals/directions.controller');
 const directionsValidators = require('../modules/terminals/directions.validators');
 
 const router = express.Router();
+router.use(['/terminals','/routes','/availability'],(req,res,next)=>{res.set('Cache-Control','no-store');next();});
 router.get('/overview', publicOverview.overview);
 router.get('/places', publicRoutes.places);
 router.get('/vehicle-types', publicTransport.vehicleTypes);

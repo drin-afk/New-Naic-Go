@@ -3,14 +3,14 @@ const { query } = require('../../config/db');
 const { asyncHandler, ok } = require('../../shared/utils/http');
 
 const { ASSIGNMENT_SQL } = require('../assignments/assignment-access');
-const { effectiveAssignmentSql } = require('../assignments/assignment-policy');
+const { effectiveAssignmentSql, eligibleDriverSql } = require('../assignments/assignment-policy');
 
 exports.dashboard = asyncHandler(async (req, res) => {
   const [assignments, latest, [pending], [unread], recentDecisions] = await Promise.all([
-    query(`${ASSIGNMENT_SQL} AND ${effectiveAssignmentSql()} AND v.status='active' AND vt.is_active=1 ORDER BY va.start_date DESC`, [req.user.id]),
+    query(`${ASSIGNMENT_SQL} AND ${effectiveAssignmentSql()} AND ${eligibleDriverSql()} AND v.status='active' AND vt.is_active=1 ORDER BY va.start_date DESC,va.id DESC`, [req.user.id]),
     query(
-      `SELECT var.id, var.vehicle_id, var.status, var.note, var.reported_at, v.identifier AS vehicle_identifier,
-              t.name AS terminal_name, TRUNC(EXTRACT(EPOCH FROM (NOW() - var.reported_at)) / 60)::integer AS minutes_ago
+      `SELECT var.id, var.vehicle_id, var.status, var.operational_state, var.note, var.reported_at, v.identifier AS vehicle_identifier,
+              t.name AS terminal_name, TRUNC(EXTRACT(EPOCH FROM (NOW() - var.reported_at)) / 60)::integer AS minutes_ago, EXTRACT(EPOCH FROM (NOW()-var.last_seen_at)) AS seen_seconds
          FROM vehicle_availability_reports var
          JOIN vehicles v ON v.id = var.vehicle_id
          LEFT JOIN terminals t ON t.id = var.terminal_id
@@ -23,7 +23,7 @@ exports.dashboard = asyncHandler(async (req, res) => {
   ]);
   ok(res, {
     assignments,
-    latest_reports: latest.map((r) => ({ ...r, is_fresh: r.minutes_ago <= env.availabilityFreshMinutes })),
+    latest_reports: latest.map((r) => ({ ...r, is_fresh: r.minutes_ago>=0 && (r.seen_seconds==null?r.minutes_ago < env.availabilityFreshMinutes:r.seen_seconds>=0 && r.seen_seconds<150) })),
     pending_update_requests: pending.n,
     unread_notifications: unread.n,
     recent_decisions: recentDecisions,

@@ -45,7 +45,7 @@ test('NG-007 public summaries exclude suspended/unapproved/inactive or reassigne
   assert.equal((await db.query('SELECT COUNT(*) n FROM vehicle_availability_reports'))[0].n,2);
 });
 test('NG-005 overlap validation permits disjoint historical/future ranges and rejects overlapping ones',async()=>{
-  await db.query('DELETE FROM vehicle_assignments');
+  await db.query('UPDATE vehicle_assignments SET is_active=0');
   const body={driver_id:2,vehicle_id:1,route_id:3,terminal_id:1,start_date:'2090-01-01',end_date:'2090-01-31'};
   assert.equal((await send('post','/admin/assignments',body)).status,201);
   assert.equal((await send('post','/admin/assignments',{...body,start_date:'2090-01-31',end_date:'2090-02-10'})).status,409);

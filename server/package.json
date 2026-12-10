@@ -32,13 +32,15 @@
     "db:init": "node src/scripts/initPostgres.js",
     "db:migrate:mysql": "node src/scripts/migrateMySqlToPostgres.js",
     "backup:mysql": "node src/scripts/backupMySql.js --verify-restore",
-    "test:migration": "node src/scripts/testMigrationSafety.js"
+    "test:migration": "node src/scripts/testMigrationSafety.js",
+    "migrate:operations": "node src/scripts/migrateTerminalOperations.js",
+    "check:no-python": "node ../scripts/check-no-python.cjs"
   },
   "engines": {
     "node": "^24.22.1 || ^26.12.1"
   },
   "dependencies": {
-    "bcrypt": "^6.0.0",
+    "bcrypt": "npm:bcryptjs@3.0.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

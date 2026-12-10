@@ -37,7 +37,7 @@ function controllerExports(dir) {
 test('API routes match their documented method, URL, ordering, and controller handler', () => {
   const expected = require('./fixtures/api-routes.json');
   const handlers = controllerExports(path.resolve(__dirname, '../src/modules'));
-  const prefixes = ['/auth', '', '', '/commuter', '/driver', '/admin'];
+  const prefixes = ['/auth', '', '', '/commuter', '/driver', '/operations', '/admin'];
   assert.equal(router.stack.length, prefixes.length);
   const actual = router.stack.flatMap((mount, i) => mount.handle.stack.filter((layer) => layer.route).map(({ route }) => {
     const handler = route.stack.at(-1).handle;

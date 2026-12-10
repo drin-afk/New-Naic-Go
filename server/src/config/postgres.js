@@ -94,7 +94,7 @@ async function createConnection(overrides = {}) {
 }
 
 function createPool() {
-  const native = new Pool({ ...connectionOptions(), max: 10, connectionTimeoutMillis: 10000 });
+  const native = new Pool({ ...connectionOptions(), max: 10, connectionTimeoutMillis: 15000, idleTimeoutMillis: 60000 });
   // Pool errors arrive outside a request. Do not log connection strings or passwords.
   native.on('error', error => console.error('[postgres]', error.code || 'connection-error'));
   const pool = wrapClient(native);

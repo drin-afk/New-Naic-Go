@@ -12,10 +12,11 @@ exports.vehicles = asyncHandler(async (req, res) => {
     `SELECT v.id, v.identifier, v.description, v.capacity, v.color, v.status, v.is_demo, v.updated_at,
             vt.code AS vehicle_type, vt.name AS vehicle_type_name,
             (SELECT var.status FROM vehicle_availability_reports var WHERE var.vehicle_id = v.id ORDER BY var.id DESC LIMIT 1) AS latest_status,
+            (SELECT var.operational_state FROM vehicle_availability_reports var WHERE var.vehicle_id=v.id ORDER BY var.id DESC LIMIT 1) AS latest_operational_state,
             (SELECT var.reported_at FROM vehicle_availability_reports var WHERE var.vehicle_id = v.id ORDER BY var.id DESC LIMIT 1) AS latest_reported_at
        FROM vehicles v JOIN vehicle_types vt ON vt.id = v.vehicle_type_id
       WHERE v.id IN (?) ORDER BY v.identifier`, [ids]);
-  const assignments = await query(`${ASSIGNMENT_SQL} AND ${effectiveAssignmentSql()}`, [req.user.id]);
+  const assignments = await query(`${ASSIGNMENT_SQL} AND ${effectiveAssignmentSql()} ORDER BY va.start_date DESC,va.id DESC`, [req.user.id]);
   ok(res, rows.map((v) => ({ ...v, is_demo: Boolean(v.is_demo), assignments: assignments.filter((a) => a.vehicle_id === v.id) })));
 });
 
@@ -37,42 +38,26 @@ exports.updateVehicle = asyncHandler(async (req, res) => {
   ok(res, { message: 'Vehicle information updated.' });
 });
 
-exports.reportAvailability = asyncHandler(async (req, res) => {
-  const { vehicle_id } = req.body;
-  let { status, terminal_id, note } = req.body;
-  await assertAssigned(req.user.id, vehicle_id);
-  if (req.body.operational_action) {
-    status = req.body.operational_action === 'available' ? 'available' : 'unavailable';
-    if (['on_trip','end_shift'].includes(req.body.operational_action)) {
-      note = `${req.body.operational_action === 'on_trip' ? 'On Trip' : 'End of Shift'}${note ? ': '+note : ''}`.slice(0,255);
-      terminal_id = null;
-    }
+exports.reportAvailability = asyncHandler(async (req,res) => {
+  try {
+    const result = await require('./availability-report.service').report(req.user.id,req.body);
+    await audit(req,result.duplicate?'driver.availability_duplicate':'driver.availability_reported','vehicle',req.body.vehicle_id,{status:result.status,operational_state:result.operational_state,terminal_id:result.terminal_id});
+    created(res,{...result,message:'Availability saved. Keep your dashboard open while working; disconnected reports become inactive.'});
+  } catch(error) {
+    if(error.status===403 || error.status===409) await audit(req,'driver.availability_denied','vehicle',req.body.vehicle_id,{terminal_id:req.body.terminal_id,reason:error.message});
+    throw error;
   }
-  if (terminal_id === undefined) {
-    const [assignment] = await query(`SELECT va.terminal_id FROM vehicle_assignments va WHERE va.driver_id=? AND va.vehicle_id=? AND ${effectiveAssignmentSql()} ORDER BY va.id DESC LIMIT 1`,[req.user.id,vehicle_id]);
-    terminal_id = assignment?.terminal_id || null;
-  }
-  const [v] = await query('SELECT status FROM vehicles WHERE id = ?', [vehicle_id]);
-  if (v.status !== 'active') throw ApiError.badRequest('This vehicle is not active. Contact the administrator.');
-  if (terminal_id && !(await query("SELECT id FROM terminals WHERE id = ? AND status = 'active'", [terminal_id])).length) {
-    throw ApiError.badRequest('Selected terminal does not exist.');
-  }
-  const r = await query(
-    `INSERT INTO vehicle_availability_reports (vehicle_id, driver_id, terminal_id, status, note)
-     SELECT v.id, ?, ?, ?, ? FROM vehicles v JOIN vehicle_types vt ON vt.id=v.vehicle_type_id AND vt.is_active=1
-     WHERE v.id=? AND v.status='active' AND EXISTS (SELECT 1 FROM vehicle_assignments va
-       WHERE va.vehicle_id=v.id AND va.driver_id=? AND ${effectiveAssignmentSql()} AND ${eligibleDriverSql()}) RETURNING id`,
-    [req.user.id, terminal_id || null, status, note || null, vehicle_id, req.user.id]);
-  if (!r.affectedRows) throw ApiError.forbidden('This vehicle is not currently assigned to you.');
-  await audit(req, 'driver.availability_reported', 'vehicle', vehicle_id, { status, terminal_id: terminal_id || null });
-  created(res, { id: r.insertId, message: 'Availability report saved. Commuters will see it as driver-reported information.' });
+});
+exports.heartbeat = asyncHandler(async (req,res) => {
+  await require('./availability-report.service').heartbeat(req.user.id);
+  ok(res,{message:'Presence updated.'});
 });
 
 exports.availabilityHistory = asyncHandler(async (req, res) => {
   const { page, pageSize, offset } = paginate(req, 20);
   const [{ total }] = await query('SELECT COUNT(*) AS total FROM vehicle_availability_reports WHERE driver_id = ?', [req.user.id]);
   const rows = await query(
-    `SELECT var.id, var.status, var.note, var.reported_at, v.identifier AS vehicle_identifier, t.name AS terminal_name
+    `SELECT var.id, var.status, var.operational_state, var.note, var.reported_at, v.identifier AS vehicle_identifier, t.name AS terminal_name
        FROM vehicle_availability_reports var JOIN vehicles v ON v.id = var.vehicle_id LEFT JOIN terminals t ON t.id = var.terminal_id
       WHERE var.driver_id = ? ORDER BY var.id DESC LIMIT ? OFFSET ?`, [req.user.id, pageSize, offset]);
   ok(res, rows, pageMeta(page, pageSize, total));

@@ -33,6 +33,7 @@ import {
   fareText,
   parseDate,
   formatDate,
+  todayISO,
   minutesLabel,
   titleCase,
 } from '../src/shared/utils/format.js';
@@ -49,6 +50,7 @@ import {
 import { terminalMarker } from '../src/features/terminals/utils/terminalMarkers.js';
 import { routeMapData } from '../src/features/routes/utils/routeMapData.js';
 import { routeSources,routeClassification,routeDuration } from '../src/features/routes/utils/routePresentation.js';
+import {availabilityView,waitingLabel,departureAgo,busRouteView} from '../src/features/vehicles/utils/monitoring.js';
 import { isTransportMutation } from '../src/shared/services/transportInvalidation.js';
 
 test('read-only road previews do not invalidate unsaved transport forms',()=>{
@@ -226,11 +228,16 @@ test('7. Driver availability reporting & summary states distinguish unreported a
   assert.equal(AVAILABILITY.unavailable.label, 'Unavailable');
   assert.equal(AVAILABILITY.temporarily_suspended.label, 'Temporarily Suspended');
 
-  const summaryCode = fs.readFileSync(path.join(srcRoot, 'features/vehicles/components/AvailabilitySummary.jsx'), 'utf8');
-  assert.match(summaryCode, /No driver availability reports yet \(unreported\)\./);
-  assert.match(summaryCode, /0 currently available/);
-  assert.match(summaryCode, /reported available/);
-  assert.match(summaryCode, /driver-reported, not GPS tracking/);
+  assert.equal(availabilityView(null).indicator,'gray');
+  const base={available_drivers:0,ready_vehicles:0,vehicles:[{is_fresh:true,status:'unavailable'}]};
+  assert.equal(availabilityView(base).indicator,'red');
+  assert.equal(availabilityView({...base,available_drivers:2}).indicator,'orange');
+  assert.equal(availabilityView({...base,available_drivers:3}).indicator,'green');
+  assert.equal(availabilityView({...base,monitoring_enabled:false}).indicator,'gray');
+  assert.equal(availabilityView({...base,available_drivers:1,vehicles:[{is_fresh:true,status:'available',expires_at:'2020-01-01T00:00:00Z'}]}).indicator,'gray');
+  assert.equal(waitingLabel(null),'Next arrival not yet available');
+  assert.match(waitingLabel('2020-01-01T00:00:00Z'),/Estimate passed/);
+  assert.equal(waitingLabel('2026-12-10T02:45:00Z',Date.parse('2026-12-10T02:30:00Z')),'About 15 min wait');
 });
 
 test('8. Administrator CRUD operations and form validation normalize empty and numeric fields cleanly', () => {
@@ -247,18 +254,17 @@ test('8. Administrator CRUD operations and form validation normalize empty and n
   assert.doesNotMatch(editorCode, /Use drawn route|google\.com/);
 });
 
-test('9. Commuter reports categories, status labels, and local MySQL date parsing preserve exact timestamps', () => {
+test('9. Commuter reports and Philippine timestamp parsing preserve exact instants', () => {
   assert.equal(COMPLAINT_CATEGORIES.length, 7);
   assert.equal(REPORT_STATUSES.submitted.label, 'Submitted');
   assert.equal(REPORT_STATUSES.info_requested.label, 'Additional Information Requested');
 
   const dt = parseDate('2026-11-26 08:30:00');
-  assert.equal(dt.getFullYear(), 2026);
-  assert.equal(dt.getMonth(), 10); // November (0-indexed)
-  assert.equal(dt.getDate(), 26);
-  assert.equal(dt.getHours(), 8);
-  assert.equal(dt.getMinutes(), 30);
+  assert.equal(dt.toISOString(),'2026-11-26T00:30:00.000Z');
+  assert.equal(parseDate('2026-11-26T00:30:00Z').getTime(),dt.getTime());
+  assert.match(formatDate('2026-11-26T00:30:00Z',true),/8:30/);
   assert.match(formatDate('2026-11-26'), /2026/);
+  assert.equal(todayISO(new Date('2026-12-10T16:05:00Z')),'2026-12-11');
   assert.equal(minutesLabel(45), '45 min');
   assert.equal(minutesLabel(120), '2 hr');
   assert.equal(titleCase('direct_main_road'), 'Direct Main Road');
@@ -329,4 +335,17 @@ test('NG-003/004 frontend and backend password policies agree on UTF-8 boundarie
     assert.equal(front.validPasswordInput(password),back.validPasswordInput(password));assert.equal(front.strongPassword(password),back.strongPassword(password));
   }
   assert.equal(front.strongPassword('Aa1'+'é'.repeat(35)),false);
+});
+
+test('bus countdowns and departure ages expire safely without inventing an arrival',()=>{
+  const now=Date.parse('2026-12-11T02:00:00Z');assert.equal(departureAgo('2026-12-11T01:55:00Z',now),'Departed 5 minutes ago');assert.equal(departureAgo(null,now),null);
+  const monitor={monitoring_enabled:true,fresh_window_minutes:120},route={last_updated_at:new Date(now).toISOString(),expected_arrival_at:new Date(now+300000).toISOString(),estimate_expires_at:new Date(now+90000).toISOString(),status:'Incoming',buses:[{is_fresh:true,at_terminal:false,expires_at:new Date(now+90000).toISOString()}]};
+  assert.ok(busRouteView(route,monitor,now).eta);assert.equal(busRouteView(route,monitor,now+91000).eta,null);assert.equal(busRouteView(route,monitor,now+91000).outdated,true);
+  assert.equal(busRouteView({...route,last_updated_at:null},monitor,now).outdated,true);assert.equal(busRouteView(route,monitor,now,false).eta,null);
+});
+
+test('partial bus presence expiry removes its ready count and status while keeping another bus on trip',()=>{
+  const now=Date.parse('2026-12-11T02:00:00Z'),monitor={monitoring_enabled:true,fresh_window_minutes:120};
+  const route={last_updated_at:new Date(now).toISOString(),status:'Available at Terminal',buses:[{is_fresh:true,at_terminal:true,status:'arrived',expires_at:new Date(now-1000).toISOString()},{is_fresh:true,at_terminal:false,status:'departed',expires_at:new Date(now+90000).toISOString()}]};
+  const view=busRouteView(route,monitor,now);assert.equal(view.count,0);assert.equal(view.status,'Departed');assert.equal(view.outdated,false);
 });

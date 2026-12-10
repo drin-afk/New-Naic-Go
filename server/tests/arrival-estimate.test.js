@@ -1,0 +1,11 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {estimateReturn}=require('../src/modules/vehicles/arrival-estimate.service');
+const now=Date.parse('2026-12-11T10:00:00+08:00');
+const bus={vehicle_id:1,terminal_id:2,route_id:3,status:'returning',driver_fresh:true,departed_at:new Date(now-15*60000).toISOString()};
+const samples=(durations=[20,21,19,20,20])=>durations.map((minutes,i)=>({vehicle_id:1,terminal_id:2,route_id:3,duration_minutes:minutes,arrived_at:new Date(now-(i+1)*86400000).toISOString(),departed_at:new Date(now-(i+1)*86400000-minutes*60000).toISOString()}));
+test('five consistent completed cycles produce an explicitly sourced future estimate',()=>{const result=estimateReturn(bus,samples(),now);assert.equal(result.expected_arrival_at,new Date(now+5*60000).toISOString());assert.equal(result.sample_count,5);assert.equal(result.estimate_kind,'historical_return');});
+test('sparse, inconsistent, stale or mismatched histories cannot produce an estimate',()=>{for(const history of [samples().slice(0,4),samples([5,50,90,120,300]),samples().map(s=>({...s,route_id:99})),samples().map(s=>({...s,arrived_at:new Date(now-10*86400000).toISOString()}))])assert.equal(estimateReturn(bus,history,now),null);});
+test('only a connected returning bus with a confirmed departure is eligible',()=>{for(const change of [{status:'on_trip'},{driver_fresh:false},{departed_at:null}])assert.equal(estimateReturn({...bus,...change},samples(),now),null);});
+test('passed estimates are not rolled forward or converted into arrivals',()=>{assert.deepEqual(estimateReturn({...bus,departed_at:new Date(now-21*60000).toISOString()},samples(),now),{estimate_passed:true});});
+test('duplicate samples and impossible durations do not inflate confidence',()=>{assert.equal(estimateReturn(bus,Array(6).fill(samples()[0]),now),null);assert.equal(estimateReturn(bus,samples([0,1,2,800,900]),now),null);});

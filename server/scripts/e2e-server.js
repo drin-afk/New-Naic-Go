@@ -23,11 +23,22 @@ async function main(){
   await db.query("INSERT INTO terminals (id,name,address,latitude,longitude,status,publication_state,published_by) VALUES (21,'Synthetic terminal without registered service','Synthetic fixture',14.34,120.77,'active','published',1)");await db.query('INSERT INTO terminal_vehicle_types VALUES (21,1)');
   await db.query('INSERT INTO vehicle_assignments (driver_id,vehicle_id,route_id,terminal_id,start_date,is_active,assigned_by) VALUES (3,1,3,1,?,1,1)',[require('../src/shared/utils/publication').municipalDate()]);
   await db.query("INSERT INTO driver_reports (reference_no,commuter_id,vehicle_type_id,category,incident_date,description,status) VALUES ('NG-SYNTHETIC-BROWSER',2,1,'overcharging','2026-01-01','Synthetic isolated browser complaint','submitted')");
+  await db.query("INSERT INTO users(id,username,email,password_hash,full_name,role,status) VALUES (30,'e2e_bus_driver','e2e_bus@example.test',?,'Synthetic bus driver','driver','active')",[hash]);
+  await db.query("INSERT INTO driver_profiles(user_id,vehicle_type_id,approval_status) VALUES (30,3,'approved')");
+  await db.query('INSERT INTO vehicle_assignments(driver_id,vehicle_id,route_id,terminal_id,start_date,is_active,assigned_by) VALUES (30,5,5,3,?,1,1)',[require('../src/shared/utils/publication').municipalDate()]);
+  await db.query('INSERT INTO terminal_personnel_permissions(terminal_id,user_id,can_manage_schedules,granted_by) VALUES (3,2,TRUE,1)');
+  for(let day=1;day<=5;day++)for(const [status,minutes] of [['departed',day*1440+20],['arrived',day*1440]])await db.query("INSERT INTO bus_operation_events(vehicle_id,terminal_id,route_id,status,actor_id,request_id,occurred_at) VALUES (5,3,5,?,30,?,NOW()-(?*INTERVAL '1 minute'))",[status,crypto.randomUUID(),minutes]);
   await require('../src/shared/utils/postgres-metadata').syncSequences(db.query);
   // Keep only the application's pool connected while Playwright runs. Its global
   // teardown may remove this disposable database before stopping the web server.
   await connection.end();
-  server=require('../src/app').listen(apiPort,'127.0.0.1',()=>console.log('Disposable E2E API ready on '+apiPort));
+  await db.warmPool();
+  const app=require('../src/app');
+  if(process.env.NAICGO_E2E_DEBUG_ERRORS==='true'){
+    const layer=app._router.stack.find(item=>item.handle.name==='errorHandler'),handler=layer.handle;
+    layer.handle=(error,req,res,next)=>{if(!error.status || error.status>=500)console.error('[isolated-e2e]',req.path,error.code||error.message,error.stack);handler(error,req,res,next);};
+  }
+  server=app.listen(apiPort,'127.0.0.1',()=>console.log('Disposable E2E API ready on '+apiPort));
 }
 process.once('SIGTERM',()=>close().then(()=>process.exit(0)));process.once('SIGINT',()=>close().then(()=>process.exit(0)));
 main().catch(async error=>{console.error(error.code || error.message);await close();process.exitCode=1;});

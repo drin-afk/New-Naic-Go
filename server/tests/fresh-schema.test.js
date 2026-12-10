@@ -2,13 +2,13 @@ process.env.NODE_ENV='test';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {createDatabase}=require('./fixtures/postgres');
 const {tableSql,foreignKeySql,columns}=require('../src/shared/utils/postgres-metadata');
-test('fresh PostgreSQL schema creates 38 tables with foreign keys, checks, identity and timestamps',async()=>{
+test('fresh PostgreSQL schema creates 43 tables with foreign keys, checks, identity and timestamps',async()=>{
  const canonical=fs.readFileSync(path.resolve(__dirname,'../../database/schema.sql'),'utf8');
  assert.equal(fs.readFileSync(path.resolve(__dirname,'../../database/naicgo_db.sql'),'utf8'),canonical);
  const connection=await createDatabase('naicgo_schema_test_'+crypto.randomBytes(6).toString('hex'),{referenceData:true});
  const query=async(sql,params=[])=>(await connection.query(sql,params))[0];
  try{
-  assert.equal((await query(tableSql)).length,38);
+  assert.equal((await query(tableSql)).length,43);
   assert.equal((await columns(query,'terminals')).find(c=>c.Field==='publication_state').Null,'YES');
   assert.ok((await query(foreignKeySql)).length>=80);
   assert.equal((await query('SELECT COUNT(*) n FROM vehicle_types'))[0].n,3);

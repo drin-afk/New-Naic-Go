@@ -7,6 +7,7 @@ export function routeMapData(route) {
     const lat=own?s.latitude:s.terminal_latitude,lng=own?s.longitude:s.terminal_longitude;
     if(!hasCoordinates(lat,lng))return [];
     return [{
+    id:`route-${route?.id || 'preview'}-stop-${s.id || i}`,terminalId:s.terminal_id && s.terminal_published?s.terminal_id:undefined,
     lat,lng,title:s.name,
     verificationStatus:s.terminal_verification_status,coordinateStatus:s.terminal_coordinate_status,
     vehicleType: route?.vehicle_type,
@@ -14,6 +15,6 @@ export function routeMapData(route) {
     subtitle: `Stop ${s.stop_order}${s.terminal_name ? ' · Terminal' : ''}`,
     href: s.terminal_id && s.terminal_published ? `/terminals/${s.terminal_id}` : undefined,
   }];});
-  if(route?.path && !route.path.needs_recalculation) route.path.segments.slice(1).forEach(s=>{const p=s.geometry?.coordinates[0];if(p)markers.push({lat:p[1],lng:p[0],kind:'terminal',vehicleType:s.type,title:'Transfer: '+(s.transfer_terminal_name||s.transfer_terminal_id),href:'/terminals/'+s.transfer_terminal_id});});
+  if(route?.path && !route.path.needs_recalculation) route.path.segments.slice(1).forEach((s,i)=>{const p=s.geometry?.coordinates[0];if(p)markers.push({id:`route-${route.id}-transfer-${i}`,terminalId:s.transfer_terminal_id,lat:p[1],lng:p[0],kind:'terminal',vehicleType:s.type,title:'Transfer: '+(s.transfer_terminal_name||s.transfer_terminal_id),href:'/terminals/'+s.transfer_terminal_id});});
   return { markers, path: [], roadSegments:route?.path && !route.path.needs_recalculation ? route.path.segments || [] : [] };
 }

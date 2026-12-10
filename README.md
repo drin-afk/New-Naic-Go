@@ -2,6 +2,8 @@
 
 **New to this project? Open [START_HERE.md](START_HERE.md).** It explains first-time setup and how to open the live preview.
 
+For live terminal availability, automatic bus arrivals/departures, Python-free development and deployment, see [terminal operations](docs/terminal-operations.md).
+
 Looking for a file to edit? Use the [file and folder guide](docs/file-guide.md).
 
 For the current terminal, route, mapping and fare workflows, see the [practical transportation development report](docs/practical-transport-report.md). Terminal registration requires a name, transportation type and map pin. Routes use an origin terminal and destination; road suggestions and optional fares are connected automatically. Active administrator saves are immediately public. Research tools remain optional.

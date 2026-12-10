@@ -214,7 +214,7 @@ test('driver can only report availability for assigned vehicles', async () => {
   const [v] = await query("SELECT id FROM vehicles WHERE identifier = 'DEMO-JEEP-001'");
   const denied = await driver.post('/api/driver/availability').send({ vehicle_id: v.id, status: 'available' });
   assert.equal(denied.status, 403);
-  const asg = await admin.post('/api/admin/assignments').send({ driver_id: driverId, vehicle_id: v.id, start_date: new Date().toISOString().slice(0, 10) });
+  const asg = await admin.post('/api/admin/assignments').send({ driver_id: driverId, vehicle_id: v.id, terminal_id: 1, start_date: new Date().toISOString().slice(0, 10) });
   assert.equal(asg.status, 201, JSON.stringify(asg.body));
   const okRes = await driver.post('/api/driver/availability').send({ vehicle_id: v.id, status: 'available' });
   assert.equal(okRes.status, 201);
