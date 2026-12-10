@@ -38,8 +38,9 @@ jobs:
         run: node server/scripts/init-ci-schema.js
       - run: npm run check:no-python --prefix server
       - run: npm run lint --prefix server
-      - run: npm test --prefix server
+      # The production SPA-serving server test requires client/dist.
       - run: npm run verify:build --prefix client
+      - run: npm test --prefix server
       - run: npm audit --audit-level=moderate --prefix server
       - run: npm audit --audit-level=moderate --prefix client
       - run: npx playwright install --with-deps chromium firefox webkit
