@@ -58,9 +58,9 @@ export default function Terminals() {
         <div className="card p-3"><MapView markers={markers} focusMarker={focusMarker} height={520} /></div>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {data.map((t) => (
-              <article key={t.id} className="card flex flex-col p-5 transition hover:shadow-lift">
+              <article key={t.id} className="card flex flex-col p-4 transition hover:shadow-lift">
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="text-base"><Link className="hover:text-maroon" to={`/terminals/${t.id}`}>{t.name}</Link></h2>
 
@@ -68,15 +68,15 @@ export default function Terminals() {
                 <p className="mt-1 text-sm text-muted">{t.address}</p>
                 {t.landmark && <p className="mt-1 text-xs text-muted">Landmark: {t.landmark}</p>}
                 {t.road_name && <p className="mt-1 text-xs text-muted">Road: {t.road_name}</p>}
-                {t.destinations?.length > 0 && <p className="mt-2 text-xs text-muted">Documented destinations: {t.destinations.slice(0,3).join(' · ')}</p>}
-                {t.published_fares?.length>0 && <p className="mt-2 text-sm font-semibold text-maroon">{t.published_fares.map(f=>f.label).join(' · ')}</p>}
-                <div className="mt-3 flex flex-wrap gap-1.5">{t.vehicle_types.map((v) => <VehicleTypeChip key={v} type={v} />)}</div>
-                <TerminalAvailability terminal={t} transportType={sp.get('type')}/>
-                <div className="mt-auto flex items-center justify-between pt-4 text-xs text-muted">
+                {t.destinations?.length > 0 && <p className="mt-1 text-xs text-muted">Documented destinations: {t.destinations.slice(0,3).join(' · ')}</p>}
+                {t.published_fares?.length>0 && <p className="mt-1 text-sm font-semibold text-maroon">{t.published_fares.map(f=>f.label).join(' · ')}</p>}
+                <div className="mt-2 flex flex-wrap gap-1.5">{t.vehicle_types.map((v) => <VehicleTypeChip key={v} type={v} />)}</div>
+                <TerminalAvailability terminal={t} transportType={sp.get('type')} compactSpacing/>
+                <div className="mt-auto flex items-center justify-between pt-2 text-xs text-muted">
                   <span className="font-semibold text-maroon">{t.route_count} route{t.route_count === 1 ? '' : 's'}</span>
                   <span>{`Updated ${formatDate(t.updated_at)}`}</span>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-2"><button type="button" className="btn-secondary btn-sm" onClick={() => viewOnMap(t.id)} disabled={t.latitude == null || t.longitude == null}>View on Map</button><Link className="btn-primary btn-sm" to={`/terminals/${t.id}?directions=1#terminal-directions`}>Get Directions</Link></div>
+                <div className="mt-2 flex flex-wrap gap-2"><button type="button" className="btn-secondary btn-sm" onClick={() => viewOnMap(t.id)} disabled={t.latitude == null || t.longitude == null}>View on Map</button><Link className="btn-primary btn-sm" to={`/terminals/${t.id}?directions=1#terminal-directions`}>Get Directions</Link></div>
               </article>
             ))}
           </div>
